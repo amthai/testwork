@@ -7,6 +7,7 @@ import { LandingSpeakerRing } from "@/components/landing-speaker-ring"
 import { LandingWordmark } from "@/components/landing-wordmark"
 import { LidDragInput } from "@/lib/lid-drag-input"
 import type { createLidShell } from "@/lib/lid-shell"
+import { isSafari } from "@/lib/safari"
 
 const team = [
   { portrait: "cpo", label: "CPO" },
@@ -89,6 +90,7 @@ export function LandingOpening({ onStart }: { onStart: () => void }) {
     const motionPreference = matchMedia("(prefers-reduced-motion: no-preference)")
     const compactScreen = matchMedia("(max-width: 700px), (hover: none) and (pointer: coarse)")
     const touchScroll = matchMedia("(pointer: coarse)")
+    const safari = isSafari(navigator.userAgent)
     let shell: ReturnType<typeof createLidShell> | undefined
     let generation = 0
     let viewportKey = ""
@@ -105,7 +107,9 @@ export function LandingOpening({ onStart }: { onStart: () => void }) {
       const tail = Math.max(0, stage.getBoundingClientRect().bottom - bottom)
       track?.style.setProperty("--lid-tail", `${tail}px`)
       if (!motionPreference.matches || track?.hasAttribute("data-static-lid")) return
-      const radius = parseFloat(getComputedStyle(scene).getPropertyValue("--lid-radius"))
+      const baseRadius = parseFloat(getComputedStyle(scene).getPropertyValue("--lid-radius"))
+      const compact = compactScreen.matches
+      const radius = compact ? width * baseRadius / 960 : baseRadius
       // Keep a fixed focal distance throughout a stroke. Allow enough space for
       // the nearer edge to project naturally, including on narrow viewports.
       const gutter = Math.max(1, (document.documentElement.clientWidth - width) / 2 - 4)
@@ -115,12 +119,14 @@ export function LandingOpening({ onStart }: { onStart: () => void }) {
       pinStart = anchor - pinTop
       stage.style.setProperty("--pin-inset", `${-pinStart}px`)
       scene.style.setProperty("--lid-perspective", `${distance}px`)
-      const meshGlass = compactScreen.matches
-      const key = [width, height, radius, distance, window.devicePixelRatio, meshGlass].join("/")
+      // Drawing the face with the bevel avoids a seam between CSS and WebGL in Safari.
+      const meshGlass = compact || safari
+      const key = [width, height, radius, distance, window.devicePixelRatio, meshGlass, compact].join("/")
       if (shell && key !== viewportKey && width && height) {
         viewportKey = key
         shell.resize(width, height, radius, distance, meshGlass)
         scene.toggleAttribute("data-mesh-glass", meshGlass)
+        scene.toggleAttribute("data-compact-lid", compact)
       }
     }
 

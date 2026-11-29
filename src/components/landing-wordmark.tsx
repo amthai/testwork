@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { ShaderFill, type Shader } from "@figma/expressive-components"
 import { LandingEffectBoundary } from "@/components/landing-effect-boundary"
 import { manifest, render, setup } from "@/lib/custom-effects/chromatic-metal"
+import { isSafari } from "@/lib/safari"
 
 const cycleMilliseconds = 30_000
 const material = {
@@ -50,9 +51,7 @@ export function LandingWordmark() {
     const ua = navigator.userAgent
     const appleMobile = /iPhone|iPad|iPod/.test(ua) ||
       (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
-    // Match standalone Safari's product sequence. Other iOS browsers can also
-    // include both AppleWebKit and Safari in their identification strings.
-    return appleMobile && /AppleWebKit\/[\d.]+ \(KHTML, like Gecko\) Version\/[\d.]+ (?:Mobile\/[\w.]+ )?Safari\/[\d.]+$/.test(ua)
+    return appleMobile && isSafari(ua)
   })
   const logo = useRef<HTMLDivElement>(null)
   const [image, setImage] = useState<HTMLImageElement | null>(null)

@@ -61,7 +61,7 @@ export function createLidShell(canvas: HTMLCanvasElement) {
     const x = width / 2 - bevel
     const bottom = bevel
     const top = height - bevel
-    const r = (meshGlass ? width * radius / 960 : radius) - bevel
+    const r = radius - bevel
     const shape = new Shape()
     shape.moveTo(x - r, top)
     shape.absarc(x - r, top - r, r, Math.PI / 2, 0, true)

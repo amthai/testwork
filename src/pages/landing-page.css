@@ -222,8 +222,8 @@ html:has(.landing-page), body:has(.landing-page) {
     .landing-team figure:nth-child(n + 3) {
       filter: blur(calc(6px * var(--lid-fold)));
     }
-    .landing-team-scene[data-mesh-glass] {
-      .landing-team { background: none; }
+    .landing-team-scene[data-mesh-glass] .landing-team { background: none; }
+    .landing-team-scene[data-compact-lid] {
       .landing-team figure {
         --member-blur: calc(3px * var(--lid-fold));
         display: grid;
