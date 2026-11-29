@@ -341,9 +341,14 @@ html:has(.landing-page), body:has(.landing-page) {
   color: white;
   opacity: .2;
   text-align: center;
-  font: 400 clamp(64px, 15.625vw, 200px)/0.95 "Rozovii Chulok", cursive;
+  container-type: inline-size;
 }
-.landing-script-word { white-space: nowrap; }
+.landing-script-content {
+  display: block;
+  white-space: nowrap;
+  /* The first line takes just over 4.15em in Rozovii Chulok. */
+  font: 400 min(clamp(64px, 15.625vw, 200px), 23cqw)/0.95 "Rozovii Chulok", cursive;
+}
 .landing-pen-anchor { display: none; }
 @media screen and (prefers-reduced-motion: no-preference) {
   .landing-script-text { color: transparent; }
@@ -374,10 +379,17 @@ html:has(.landing-page), body:has(.landing-page) {
   .landing-script[data-writing="true"] .landing-pen-stroke {
     animation: landing-pen-draw linear forwards;
   }
+  .landing-pen-fill { opacity: 0; }
+  .landing-script[data-writing="true"] .landing-pen-fill {
+    animation: landing-pen-fill 100ms linear forwards;
+  }
 }
 @keyframes landing-pen-draw {
   from { opacity: 1; stroke-dashoffset: 1; }
   to { opacity: 1; stroke-dashoffset: 0; }
+}
+@keyframes landing-pen-fill {
+  to { opacity: 1; }
 }
 .landing-footer {
   display: flex;
@@ -396,15 +408,26 @@ html:has(.landing-page), body:has(.landing-page) {
 @media (max-width: 960px) {
   .landing-benefits ul { flex-wrap: wrap; gap: 24px 36px; }
 }
-@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
-  .landing-opening-copy { padding-bottom: calc(var(--lid-offset) + clamp(54px, 8svh, 72px)); }
-}
 @media (max-width: 700px) {
-  .landing-brand { padding-top: 32px; }
-  .landing-intro { margin-top: 84px; }
+  .landing-page { --landing-section-gap: 150px; }
+  .landing-opening-track {
+    /* Count the next section's gap from the hinge, inside the sticky stage. */
+    margin-bottom: calc(0px - var(--lid-tail, 0px));
+  }
+  .landing-opening-stage {
+    display: grid;
+    grid-template: minmax(86px, 1fr) auto auto minmax(0, 1fr) / 100%;
+    min-height: 100svh;
+    pointer-events: none;
+  }
+  .landing-opening-copy { display: contents; }
+  .landing-brand, .landing-intro, .landing-team { pointer-events: auto; }
+  .landing-brand { grid-area: 1 / 1; align-self: start; padding-top: 32px; }
+  .landing-intro { grid-area: 2 / 1; margin-top: 0; }
   .landing-intro h1 { font-size: clamp(30px, 6vw, 42px); line-height: 1.08; }
   .landing-intro h1 br, .landing-desktop-break { display: none; }
   .landing-page .landing-start { margin-top: 36px; }
+  .landing-team-scene { grid-area: 3 / 1; margin-top: 56px; }
   .landing-team { border-radius: 28px; }
   .landing-team-grid {
     --portrait-width: 19cqw;
@@ -418,9 +441,20 @@ html:has(.landing-page), body:has(.landing-page) {
     line-height: 1.15;
     overflow-wrap: anywhere;
   }
-  .landing-benefits { margin-top: 88px; }
+  .landing-benefits { margin-top: var(--landing-section-gap); }
   .landing-benefits h2 { font-size: clamp(26px, 5.5vw, 34px); line-height: 1.12; }
   .landing-benefits ul { flex-direction: column; margin-top: 32px; }
-  .landing-script { margin-top: 96px; }
-  .landing-footer { flex-direction: column; margin-top: 96px; }
+  .landing-script { margin-top: var(--landing-section-gap); }
+  .landing-footer { flex-direction: column; margin-top: var(--landing-section-gap); }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+  :where(.landing-opening-track:not([data-static-lid])) {
+    .landing-opening-stage { align-content: normal; }
+    .landing-intro { padding-bottom: calc(var(--lid-offset) + clamp(54px, 8svh, 72px) - 40px); }
+    .landing-team-scene {
+      grid-area: 2 / 1;
+      /* The previous panel inset was 116px and the title started at 154px. */
+      margin-top: calc(var(--lid-offset) + 16px - 154px - 40px);
+    }
+  }
 }

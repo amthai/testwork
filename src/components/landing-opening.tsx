@@ -101,7 +101,10 @@ export function LandingOpening({ onStart }: { onStart: () => void }) {
     const measure = () => {
       // Only measure normal-flow geometry. The rotating face has a different
       // projected height at every scroll position.
-      const { width, height } = scene.getBoundingClientRect()
+      const { width, height, bottom } = scene.getBoundingClientRect()
+      const tail = Math.max(0, stage.getBoundingClientRect().bottom - bottom)
+      track?.style.setProperty("--lid-tail", `${tail}px`)
+      if (!motionPreference.matches || track?.hasAttribute("data-static-lid")) return
       const radius = parseFloat(getComputedStyle(scene).getPropertyValue("--lid-radius"))
       // Keep a fixed focal distance throughout a stroke. Allow enough space for
       // the nearer edge to project naturally, including on narrow viewports.
@@ -122,12 +125,12 @@ export function LandingOpening({ onStart }: { onStart: () => void }) {
     }
 
     const update = () => {
-      if (!motionPreference.matches || track?.hasAttribute("data-static-lid")) return
-      const scrollTop = drag.sample(window.scrollY, performance.now(), touchScroll.matches)
       if (needsMeasure) {
         measure()
         needsMeasure = false
       }
+      if (!motionPreference.matches || track?.hasAttribute("data-static-lid")) return
+      const scrollTop = drag.sample(window.scrollY, performance.now(), touchScroll.matches)
       const progress = Math.min(1, Math.max(0, (scrollTop - pinStart) / openingDistance))
       const next = 1 - progress * (1 + 0.36 * progress * (1 - progress))
       if (next === fold) return
@@ -159,6 +162,7 @@ export function LandingOpening({ onStart }: { onStart: () => void }) {
       setShellReady(false)
       if (!motionPreference.matches) {
         track?.setAttribute("data-static-lid", "")
+        scheduleMeasure()
         return
       }
       if (!canvas) return
@@ -175,7 +179,10 @@ export function LandingOpening({ onStart }: { onStart: () => void }) {
       } catch {
         shell?.dispose()
         shell = undefined
-        if (generation === current) track?.setAttribute("data-static-lid", "")
+        if (generation === current) {
+          track?.setAttribute("data-static-lid", "")
+          scheduleMeasure()
+        }
       }
     }
 
@@ -183,6 +190,7 @@ export function LandingOpening({ onStart }: { onStart: () => void }) {
       event.preventDefault()
       track?.setAttribute("data-static-lid", "")
       setShellReady(false)
+      scheduleMeasure()
     }
     canvas.addEventListener("webglcontextlost", onContextLost)
     canvas.addEventListener("webglcontextrestored", configureShell)
