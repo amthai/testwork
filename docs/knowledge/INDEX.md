@@ -4,6 +4,7 @@
 
 | Дата | Тип | Область | Запись | Статус |
 |---|---|---|---|---|
+| 2026-11-29 | release | production | [Публикация исправлений мобильной крышки 0.12.3](entries/2026-11/2026-11-29-safari-release.md) | done |
 | 2026-11-29 | fix | главная | [Нагрузка при повороте крышки в Safari](entries/2026-11/2026-11-29-safari-lid-performance.md) | done |
 | 2026-11-29 | fix | главная | [Розовая линия между портретами](entries/2026-11/2026-11-29-portrait-filter-edge.md) | done |
 | 2026-11-29 | release | production | [Публикация мобильных эффектов 0.12.2](entries/2026-11/2026-11-29-mobile-landing-release.md) | done |

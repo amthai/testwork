@@ -1,5 +1,9 @@
 # Deployment report
 
+## Production — 0.12.3 — 2026-11-29
+
+Published commit `365c204` at 04:05 UTC. All 99 public assets matched the release build over HTTPS. Both services were healthy with zero restarts. Verified the landing animation and navigation to assignment preparation. [Verification, backup and rollback](docs/knowledge/entries/2026-11/2026-11-29-safari-release.md).
+
 ## Production — 0.12.2 — 2026-11-29
 
 Published commit `ff76896` at 03:18 UTC. All 98 public assets matched the release build. Both services were healthy with zero restarts. Verified the mobile landing page, theme color and navigation to assignment preparation. [Verification, backup and rollback](docs/knowledge/entries/2026-11/2026-11-29-mobile-landing-release.md).
