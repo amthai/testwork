@@ -1,5 +1,9 @@
 # Deployment report
 
+## Production — 0.12.7 — 2026-11-29
+
+Published commit `d80961e` at 20:32:48 Chita time. All 116 tests and release CI passed. All 98 public files matched the release build over HTTPS. Health, readiness and bootstrap returned HTTP 200. Both services were healthy with zero restarts. Verified the three 150 px gaps, the two-line handwriting animation and the start button on the mobile landing page. [Verification, backup and rollback](docs/knowledge/entries/2026-11/2026-11-29-mobile-landing-spacing-release.md).
+
 ## Production — 0.12.6 — 2026-11-29
 
 Published commit `330330d` at 10:22 UTC. All 116 tests and release CI passed. All 98 public files matched the build tested on iPhone over HTTPS. Health, readiness and bootstrap returned HTTP 200. Both services were healthy with zero restarts. [Verification, backup and rollback](docs/knowledge/entries/2026-11/2026-11-29-lid-swipe-release.md).
