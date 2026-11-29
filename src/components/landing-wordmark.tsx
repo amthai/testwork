@@ -45,7 +45,15 @@ function createWordmarkShader(image: HTMLImageElement, animated: boolean): Shade
   }
 }
 
-export function LandingWordmark({ prerendered }: { prerendered: boolean }) {
+export function LandingWordmark() {
+  const [prerendered] = useState(() => {
+    const ua = navigator.userAgent
+    const appleMobile = /iPhone|iPad|iPod/.test(ua) ||
+      (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
+    // Match standalone Safari's product sequence. Other iOS browsers can also
+    // include both AppleWebKit and Safari in their identification strings.
+    return appleMobile && /AppleWebKit\/[\d.]+ \(KHTML, like Gecko\) Version\/[\d.]+ (?:Mobile\/[\w.]+ )?Safari\/[\d.]+$/.test(ua)
+  })
   const logo = useRef<HTMLDivElement>(null)
   const [image, setImage] = useState<HTMLImageElement | null>(null)
   const [animated, setAnimated] = useState(false)
