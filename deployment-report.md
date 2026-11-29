@@ -1,5 +1,9 @@
 # Deployment report
 
+## Production — 0.12.4 — 2026-11-29
+
+Published commit `373fa85` at 04:19 UTC. All 103 public files matched the build over HTTPS. Both services were healthy with zero restarts. [Verification, backup and rollback](docs/knowledge/entries/2026-11/2026-11-29-safari-focus-release.md).
+
 ## Production — 0.12.3 — 2026-11-29
 
 Published commit `365c204` at 04:05 UTC. All 99 public assets matched the release build over HTTPS. Both services were healthy with zero restarts. Verified the landing animation and navigation to assignment preparation. [Verification, backup and rollback](docs/knowledge/entries/2026-11/2026-11-29-safari-release.md).

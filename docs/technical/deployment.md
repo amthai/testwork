@@ -54,6 +54,6 @@ deploy/nginx.conf относится к предыдущему статичес�
 
 ## Текущий релиз
 
-29 ноября 2026 в 13:05 по Чите опубликована версия «Вслух» 0.12.3. Веб-контейнер использует образ `testwork-proof:0.12.3-20261129`, речевой сервис — `proof-speech:0.11.1-20261127`. [Рабочий сайт](https://proof.uisamurai.ru/).
+29 ноября 2026 в 13:19 по Чите опубликована версия «Вслух» 0.12.4. Веб-контейнер использует образ `testwork-proof:0.12.4-20261129`, речевой сервис — `proof-speech:0.11.1-20261127`. [Рабочий сайт](https://proof.uisamurai.ru/).
 
-Для отката открыть каталог `/opt/testwork-proof/releases/0.12.2-20261129` и выполнить `docker compose up -d --no-deps --no-build web`. После проверки публичного `/health/ready` вернуть ссылку `/opt/testwork-proof/current` на этот каталог. [Результаты и резервная копия](../knowledge/entries/2026-11/2026-11-29-safari-release.md).
+Для отката открыть каталог `/opt/testwork-proof/releases/0.12.3-20261129` и выполнить `docker compose up -d --no-deps --no-build web`. После проверки публичного `/health/ready` вернуть ссылку `/opt/testwork-proof/current` на этот каталог. [Результаты и резервная копия](../knowledge/entries/2026-11/2026-11-29-safari-focus-release.md).
