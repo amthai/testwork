@@ -4,6 +4,7 @@
 
 | Дата | Тип | Область | Запись | Статус |
 |---|---|---|---|---|
+| 2026-11-29 | release | production | [Публикация кромки для настольного Safari в 0.12.8](entries/2026-11/2026-11-29-desktop-safari-lid-release.md) | done |
 | 2026-11-29 | fix | главная | [Кромка открытой крышки в настольном Safari](entries/2026-11/2026-11-29-desktop-safari-lid-rim.md) | Проверено в Safari 26.6 |
 | 2026-11-29 | release | production | [Публикация мобильных отступов и рукописи в 0.12.7](entries/2026-11/2026-11-29-mobile-landing-spacing-release.md) | done |
 | 2026-11-29 | fix | главная | [Фиксированный перенос рукописной надписи](entries/2026-11/2026-11-29-handwriting-line-break.md) | Локально проверено |

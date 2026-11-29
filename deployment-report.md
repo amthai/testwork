@@ -1,5 +1,9 @@
 # Deployment report
 
+## Production — 0.12.8 — 2026-11-29
+
+Published commit `5915c40` at 23:04:49 Chita time. All 116 tests and release CI passed. The release candidate verified invitation access and assignment persistence after restart. All 98 public files matched the release image over HTTPS. Health, readiness and bootstrap returned HTTP 200. Both services were healthy with zero restarts. Desktop Safari 26.6 showed a continuous thin bevel around the fully opened lid in the local UI check. [Verification, backup and rollback](docs/knowledge/entries/2026-11/2026-11-29-desktop-safari-lid-release.md).
+
 ## Production — 0.12.7 — 2026-11-29
 
 Published commit `d80961e` at 20:32:48 Chita time. All 116 tests and release CI passed. All 98 public files matched the release build over HTTPS. Health, readiness and bootstrap returned HTTP 200. Both services were healthy with zero restarts. Verified the three 150 px gaps, the two-line handwriting animation and the start button on the mobile landing page. [Verification, backup and rollback](docs/knowledge/entries/2026-11/2026-11-29-mobile-landing-spacing-release.md).
