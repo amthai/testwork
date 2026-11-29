@@ -114,6 +114,7 @@ html:has(.landing-page), body:has(.landing-page) {
 .landing-start:active { transform: translateY(1px); }
 
 .landing-team-spill, .landing-team-shell { display: none; }
+.landing-lid-body { display: contents; }
 .landing-team-scene { --lid-radius: 38px; --lid-ratio: 960 / 628; margin-top: 96px; }
 .landing-team {
   position: relative;
@@ -122,7 +123,8 @@ html:has(.landing-page), body:has(.landing-page) {
   aspect-ratio: var(--lid-ratio);
   border: 2px solid rgb(255 255 255 / 20%);
   border-radius: var(--lid-radius);
-  background: radial-gradient(ellipse 65.84% 65.85% at 50% 86.07%, #222, #111 50%, #090909 75%, #000) border-box;
+  --screen-surface: radial-gradient(ellipse 65.84% 65.85% at 50% 86.07%, #222, #111 50%, #090909 75%, #000);
+  background: var(--screen-surface) border-box;
 }
 .landing-team-grid {
   display: grid;
@@ -213,11 +215,99 @@ html:has(.landing-page), body:has(.landing-page) {
       opacity: var(--screen-opacity);
     }
     .landing-team figure {
-      filter: blur(calc(3px * var(--lid-fold)));
+      --portrait-blur: calc(3px * var(--lid-fold));
     }
     .landing-team figure:nth-child(n + 3) {
-      filter: blur(calc(6px * var(--lid-fold)));
+      --portrait-blur: calc(6px * var(--lid-fold));
     }
+    /* Keep the filter surface inside the circular crop during the 3D turn. */
+    .landing-portrait-crop img {
+      filter: blur(var(--portrait-blur));
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .landing-opening-track[data-lightweight-lid] {
+    .landing-lid-body {
+      display: block;
+      position: absolute;
+      inset: 0;
+      transform-origin: center bottom;
+      transform-style: preserve-3d;
+      transform: perspective(var(--lid-perspective)) rotateX(var(--tilt));
+      will-change: transform;
+    }
+    .landing-lid-body::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      inset-inline: var(--lid-radius);
+      height: clamp(2px, .8vw, 8px);
+      border-radius: 2px;
+      background: linear-gradient(#56575b, #292a2c);
+      transform-origin: center top;
+      transform: rotateX(-90deg);
+    }
+    .landing-team {
+      transform: none;
+      border-width: 1px;
+      background: var(--screen-surface) padding-box, #343436 border-box;
+    }
+    .landing-team-spill {
+      background: url("/landing/lid-reflection.webp") center top / 100% 100% no-repeat;
+      mask-image: none;
+      mix-blend-mode: normal;
+    }
+    .landing-portrait-crop img { filter: none; }
+  }
+  .landing-opening-track[data-scroll-timeline] {
+    .landing-lid-body, .landing-team-grid, .landing-team-spill {
+      animation-duration: auto;
+      animation-fill-mode: both;
+      animation-timing-function: linear;
+      animation-timeline: scroll(root);
+      animation-range: var(--lid-start) calc(var(--lid-start) + var(--lid-travel));
+    }
+    .landing-lid-body {
+      animation-name: landing-lid-turn;
+      /* Same progress curve as the scroll fallback. */
+      animation-timing-function: cubic-bezier(.33333, .33333, .66667, .78667);
+    }
+    .landing-team-grid { animation-name: landing-team-reveal; }
+    .landing-team-spill { animation-name: landing-reflection-fade; }
+  }
+  @keyframes landing-lid-turn {
+    from { transform: perspective(var(--lid-perspective)) rotateX(-90deg); }
+    to { transform: perspective(var(--lid-perspective)) rotateX(0deg); }
+  }
+  @keyframes landing-team-reveal {
+    from { opacity: 0; }
+    25% { opacity: .17; }
+    50% { opacity: .57; }
+    75% { opacity: .90; }
+    to { opacity: 1; }
+  }
+  @keyframes landing-reflection-fade {
+    from { opacity: 1; transform: translateY(0) scaleY(1); }
+    25% { opacity: .83; transform: translateY(-20%) scaleY(.86); }
+    50% { opacity: .43; transform: translateY(-36%) scaleY(.74); }
+    75% { opacity: .10; transform: translateY(-46%) scaleY(.67); }
+    to { opacity: 0; transform: translateY(-48%) scaleY(.65); }
+  }
+  .landing-speaker-ring[data-css-arcs]::after {
+    content: "";
+    position: absolute;
+    inset: 1.5%;
+    border-radius: 50%;
+    background: conic-gradient(transparent 8%, #3791fe 15%, #bbd9ff 19%, transparent 28% 58%, #6a91ff 69%, transparent 79%);
+    animation: landing-speaker-orbit 1.8s linear infinite;
+  }
+  @keyframes landing-speaker-orbit {
+    0% { transform: rotate(0turn); opacity: .65; }
+    45% { opacity: 1; }
+    75% { opacity: .45; }
+    100% { transform: rotate(1turn); opacity: .65; }
   }
 }
 

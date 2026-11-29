@@ -8,20 +8,21 @@ const PulsingBorder = lazy(async () => {
 })
 const arcColors = ["#3791FE", "#BBD9FF", "#6A91FF"]
 
-export function LandingSpeakerRing({ animated, fadingOut, onFadeOutComplete }: {
+export function LandingSpeakerRing({ animated, lightweight, fadingOut, onFadeOutComplete }: {
+  lightweight: boolean
   animated: boolean
   fadingOut: boolean
   onFadeOutComplete: () => void
 }) {
   return <div
-    className="landing-speaker-ring" aria-hidden="true" data-fading-out={fadingOut}
+    className="landing-speaker-ring" data-css-arcs={(animated && lightweight) || undefined} aria-hidden="true" data-fading-out={fadingOut}
     onAnimationEnd={event => {
       if (fadingOut && event.target === event.currentTarget && event.animationName === "speaker-fade-out") {
         onFadeOutComplete()
       }
     }}
   >
-    {animated && <LandingEffectBoundary><Suspense fallback={null}>
+    {animated && !lightweight && <LandingEffectBoundary><Suspense fallback={null}>
       <PulsingBorder
         className="landing-speaker-arcs"
         minPixelRatio={1.5} maxPixelCount={180_000}

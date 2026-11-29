@@ -16,7 +16,7 @@ const team = [
 const openingDistance = 520
 const speakerFadeMs = 350
 
-function LandingTeamGrid({ fold }: { fold: MotionValue<number> }) {
+function LandingTeamGrid({ fold, lightweight }: { fold: MotionValue<number>, lightweight: boolean }) {
   const gridRef = useRef<HTMLDivElement>(null)
   const inView = useInView(gridRef)
   const reducedMotion = useReducedMotion()
@@ -50,6 +50,7 @@ function LandingTeamGrid({ fold }: { fold: MotionValue<number> }) {
       <div className={`landing-portrait landing-portrait--${portrait}`}>
         {portrait === speaker && <LandingSpeakerRing
           animated={inView && open && !reducedMotion}
+          lightweight={lightweight}
           fadingOut={fadingOut}
           onFadeOutComplete={passTurn}
         />}
@@ -63,6 +64,15 @@ function LandingTeamGrid({ fold }: { fold: MotionValue<number> }) {
 }
 
 export function LandingOpening({ onStart }: { onStart: () => void }) {
+  const [lightweight] = useState(() => {
+    const ua = navigator.userAgent
+    const appleMobile = /iPhone|iPad|iPod/.test(ua) ||
+      (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
+    // Match standalone Safari's product sequence. Other iOS browsers can also
+    // include both AppleWebKit and Safari in their identification strings.
+    return appleMobile && /AppleWebKit\/[\d.]+ \(KHTML, like Gecko\) Version\/[\d.]+ (?:Mobile\/[\w.]+ )?Safari\/[\d.]+$/.test(ua)
+  })
+
   const stageRef = useRef<HTMLDivElement>(null)
   const sceneRef = useRef<HTMLElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -77,8 +87,12 @@ export function LandingOpening({ onStart }: { onStart: () => void }) {
     const stage = stageRef.current
     const scene = sceneRef.current
     const canvas = canvasRef.current
-    if (!stage || !scene || !canvas) return
+    if (!stage || !scene) return
     const track = stage.parentElement
+    track?.removeAttribute("data-static-lid")
+    const nativeScroll = lightweight && CSS.supports("animation-timeline: scroll(root)") &&
+      CSS.supports("animation-range: 0px 520px")
+    track?.toggleAttribute("data-scroll-timeline", nativeScroll)
     const motionPreference = matchMedia("(prefers-reduced-motion: no-preference)")
     let shell: ReturnType<typeof createLidShell> | undefined
     let generation = 0
@@ -103,6 +117,7 @@ export function LandingOpening({ onStart }: { onStart: () => void }) {
       const pinTop = Math.min(anchor, Math.max(scene.offsetHeight + 16, document.documentElement.clientHeight - 24))
       stage.style.setProperty("--pin-inset", `${pinTop - anchor}px`)
       pinStart.set(anchor - pinTop)
+      if (nativeScroll) stage.style.setProperty("--lid-start", `${anchor - pinTop}px`)
     }
 
     async function configureShell() {
@@ -129,8 +144,8 @@ export function LandingOpening({ onStart }: { onStart: () => void }) {
       event.preventDefault()
       track?.setAttribute("data-static-lid", "")
     }
-    canvas.addEventListener("webglcontextlost", onContextLost)
-    canvas.addEventListener("webglcontextrestored", configureShell)
+    canvas?.addEventListener("webglcontextlost", onContextLost)
+    canvas?.addEventListener("webglcontextrestored", configureShell)
     measure()
     void configureShell()
     motionPreference.addEventListener("change", configureShell)
@@ -138,8 +153,8 @@ export function LandingOpening({ onStart }: { onStart: () => void }) {
       scene.style.setProperty("--lid-fold", String(value))
       shell?.draw(value)
     }
-    draw(fold.get())
-    const unsubscribe = fold.on("change", draw)
+    const unsubscribe = nativeScroll ? undefined : fold.on("change", draw)
+    if (!nativeScroll) draw(fold.get())
     const observer = new ResizeObserver(measure)
     observer.observe(stage)
     const intro = stage.querySelector(".landing-intro")
@@ -148,19 +163,19 @@ export function LandingOpening({ onStart }: { onStart: () => void }) {
     window.addEventListener("resize", measure)
     return () => {
       ++generation
-      unsubscribe()
-      canvas.removeEventListener("webglcontextlost", onContextLost)
-      canvas.removeEventListener("webglcontextrestored", configureShell)
+      unsubscribe?.()
+      canvas?.removeEventListener("webglcontextlost", onContextLost)
+      canvas?.removeEventListener("webglcontextrestored", configureShell)
       motionPreference.removeEventListener("change", configureShell)
       shell?.dispose()
       observer.disconnect()
       window.removeEventListener("resize", measure)
     }
-  }, [fold, pinStart])
-  return <div className="landing-opening-track" style={{ "--lid-travel": `${openingDistance}px` } as CSSProperties}>
+  }, [fold, pinStart, lightweight])
+  return <div className="landing-opening-track" data-lightweight-lid={lightweight || undefined} style={{ "--lid-travel": `${openingDistance}px` } as CSSProperties}>
     <div className="landing-opening-stage" ref={stageRef}>
       <div className="landing-opening-copy">
-        <header className="landing-brand"><LandingWordmark /></header>
+        <header className="landing-brand"><LandingWordmark prerendered={lightweight} /></header>
         <section className="landing-intro" aria-labelledby="landing-title">
           <h1 id="landing-title">Покажи макеты AI-команде<br /> и отрепетируй выступление</h1>
           <LandingStartButton onStart={onStart} />
@@ -172,14 +187,16 @@ export function LandingOpening({ onStart }: { onStart: () => void }) {
         aria-label="Команда интервьюеров"
       >
         <div className="landing-team-spill" aria-hidden="true">
-          <div className="landing-spill-colors">
+          {!lightweight && <div className="landing-spill-colors">
             {team.map(({ portrait }) => <img key={portrait} alt=""
               src={`${import.meta.env.BASE_URL}landing/${portrait}.webp`} />)}
-          </div>
+          </div>}
         </div>
-        <canvas ref={canvasRef} className="landing-team-shell" aria-hidden="true" />
-        <div className="landing-team">
-          <LandingTeamGrid fold={fold} />
+        {!lightweight && <canvas ref={canvasRef} className="landing-team-shell" aria-hidden="true" />}
+        <div className="landing-lid-body">
+          <div className="landing-team">
+            <LandingTeamGrid fold={fold} lightweight={lightweight} />
+          </div>
         </div>
       </section>
     </div>

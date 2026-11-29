@@ -45,7 +45,7 @@ function createWordmarkShader(image: HTMLImageElement, animated: boolean): Shade
   }
 }
 
-export function LandingWordmark() {
+export function LandingWordmark({ prerendered }: { prerendered: boolean }) {
   const logo = useRef<HTMLDivElement>(null)
   const [image, setImage] = useState<HTMLImageElement | null>(null)
   const [animated, setAnimated] = useState(false)
@@ -73,10 +73,10 @@ export function LandingWordmark() {
   }, [])
 
   const shader = useMemo(() => {
-    if (!image || !navigator.gpu || typeof ResizeObserverEntry === "undefined" ||
+    if (prerendered || !image || !navigator.gpu || typeof ResizeObserverEntry === "undefined" ||
       !("devicePixelContentBoxSize" in ResizeObserverEntry.prototype)) return null
     return createWordmarkShader(image, animated)
-  }, [image, animated])
+  }, [image, animated, prerendered])
   return <div ref={logo} role="img" aria-label="Вслух" className="landing-wordmark"
     data-show-material={visible && image ? true : undefined}>
     <img width={182} height={38} alt="" src={`${import.meta.env.BASE_URL}landing/wordmark.svg`}
