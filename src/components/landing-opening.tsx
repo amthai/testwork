@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react"
-import { motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionStyle, type MotionValue } from "motion/react"
+import { useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react"
 
 import { LandingStartButton } from "@/components/landing-start-button"
 import { LandingSpeakerRing } from "@/components/landing-speaker-ring"
@@ -134,7 +134,12 @@ export function LandingOpening({ onStart }: { onStart: () => void }) {
     measure()
     void configureShell()
     motionPreference.addEventListener("change", configureShell)
-    const unsubscribe = fold.on("change", value => shell?.draw(value))
+    const draw = (value: number) => {
+      scene.style.setProperty("--lid-fold", String(value))
+      shell?.draw(value)
+    }
+    draw(fold.get())
+    const unsubscribe = fold.on("change", draw)
     const observer = new ResizeObserver(measure)
     observer.observe(stage)
     const intro = stage.querySelector(".landing-intro")
@@ -161,11 +166,10 @@ export function LandingOpening({ onStart }: { onStart: () => void }) {
           <LandingStartButton onStart={onStart} />
         </section>
       </div>
-      <motion.section
+      <section
         ref={sceneRef}
         className="landing-team-scene landing-column"
         aria-label="Команда интервьюеров"
-        style={{ "--lid-fold": fold } as MotionStyle}
       >
         <div className="landing-team-spill" aria-hidden="true">
           <div className="landing-spill-colors">
@@ -174,12 +178,10 @@ export function LandingOpening({ onStart }: { onStart: () => void }) {
           </div>
         </div>
         <canvas ref={canvasRef} className="landing-team-shell" aria-hidden="true" />
-        <div className="landing-team-hinge">
-          <div className="landing-team">
-            <LandingTeamGrid fold={fold} />
-          </div>
+        <div className="landing-team">
+          <LandingTeamGrid fold={fold} />
         </div>
-      </motion.section>
+      </section>
     </div>
   </div>
 }

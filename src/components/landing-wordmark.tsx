@@ -52,9 +52,6 @@ export function LandingWordmark() {
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
-    if (!navigator.gpu || typeof ResizeObserverEntry === "undefined" ||
-      !("devicePixelContentBoxSize" in ResizeObserverEntry.prototype)) return
-
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)")
     const updateMotion = () => setAnimated(!motion.matches)
     updateMotion()
@@ -75,8 +72,13 @@ export function LandingWordmark() {
     }
   }, [])
 
-  const shader = useMemo(() => image && createWordmarkShader(image, animated), [image, animated])
-  return <div ref={logo} role="img" aria-label="Вслух" className="landing-wordmark">
+  const shader = useMemo(() => {
+    if (!image || !navigator.gpu || typeof ResizeObserverEntry === "undefined" ||
+      !("devicePixelContentBoxSize" in ResizeObserverEntry.prototype)) return null
+    return createWordmarkShader(image, animated)
+  }, [image, animated])
+  return <div ref={logo} role="img" aria-label="Вслух" className="landing-wordmark"
+    data-show-material={visible && image ? true : undefined}>
     <img width={182} height={38} alt="" src={`${import.meta.env.BASE_URL}landing/wordmark.svg`}
       onLoad={event => setImage(event.currentTarget)} />
     {visible && shader && <LandingEffectBoundary>
