@@ -132,6 +132,7 @@ html:has(.landing-page), body:has(.landing-page) {
   gap: 6.28cqw 15.69cqw;
   place-content: center;
 }
+.landing-team-soft { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   :where(.landing-opening-track:not([data-static-lid])) {
     &::after {
@@ -241,18 +242,41 @@ html:has(.landing-page), body:has(.landing-page) {
     .landing-lid-body::before {
       content: "";
       position: absolute;
-      top: 0;
-      inset-inline: var(--lid-radius);
-      height: clamp(2px, .8vw, 8px);
-      border-radius: 2px;
-      background: linear-gradient(#56575b, #292a2c);
-      transform-origin: center top;
-      transform: rotateX(-90deg);
+      inset: 0;
+      border-radius: var(--lid-radius);
+      background: linear-gradient(#65676d, #3d3e43 45%, #28292c);
+      transform-origin: center bottom;
+      /* The rear plane meets the glass at the hinge; atan(8 / 628) sets the
+         depth at the opposite edge for the 960 × 628 lid. */
+      transform: rotateX(.73deg);
     }
     .landing-team {
       transform: none;
-      border-width: 1px;
-      background: var(--screen-surface) padding-box, #343436 border-box;
+      border-width: clamp(2px, .55vw, 4px);
+      background: var(--screen-surface) padding-box,
+        linear-gradient(145deg, #62646a, #46484d 26%, #303135 68%, #494a50) border-box;
+      --lid-focus: clamp(0, calc((.65 - var(--lid-fold)) / .65), 1);
+    }
+    .landing-team-grid {
+      grid-area: 1 / 1;
+      opacity: calc(var(--screen-opacity) * var(--lid-focus));
+    }
+    .landing-team-soft {
+      display: grid;
+      opacity: calc(var(--screen-opacity) * (1 - var(--lid-focus)));
+      pointer-events: none;
+    }
+    .landing-team-soft .landing-portrait img {
+      /* The baked 224px image includes a 32px blur margin around a 160px disk. */
+      width: 140%;
+      inset: -20% auto auto -20%;
+    }
+    .landing-team-soft figcaption {
+      color: transparent;
+      text-shadow: 0 0 .25em rgb(255 255 255 / 55%);
+    }
+    .landing-team-soft figure:nth-child(n + 3) figcaption {
+      text-shadow: 0 0 .4em rgb(255 255 255 / 55%);
     }
     .landing-team-spill {
       background: url("/landing/lid-reflection.webp") center top / 100% 100% no-repeat;
@@ -274,19 +298,26 @@ html:has(.landing-page), body:has(.landing-page) {
       /* Same progress curve as the scroll fallback. */
       animation-timing-function: cubic-bezier(.33333, .33333, .66667, .78667);
     }
-    .landing-team-grid { animation-name: landing-team-reveal; }
+    .landing-team-grid { animation-name: landing-team-focus; }
+    .landing-team-soft { animation-name: landing-team-defocus; }
     .landing-team-spill { animation-name: landing-reflection-fade; }
   }
   @keyframes landing-lid-turn {
     from { transform: perspective(var(--lid-perspective)) rotateX(-90deg); }
     to { transform: perspective(var(--lid-perspective)) rotateX(0deg); }
   }
-  @keyframes landing-team-reveal {
-    from { opacity: 0; }
+  @keyframes landing-team-focus {
+    0%, 32% { opacity: 0; }
+    50% { opacity: .17; }
+    75% { opacity: .62; }
+    100% { opacity: 1; }
+  }
+  @keyframes landing-team-defocus {
+    0%, 100% { opacity: 0; }
     25% { opacity: .17; }
-    50% { opacity: .57; }
-    75% { opacity: .90; }
-    to { opacity: 1; }
+    32% { opacity: .27; }
+    50% { opacity: .40; }
+    75% { opacity: .28; }
   }
   @keyframes landing-reflection-fade {
     from { opacity: 1; transform: translateY(0) scaleY(1); }

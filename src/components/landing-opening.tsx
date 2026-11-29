@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react"
 import { useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react"
 
 import { LandingStartButton } from "@/components/landing-start-button"
@@ -15,6 +15,24 @@ const team = [
 
 const openingDistance = 520
 const speakerFadeMs = 350
+
+function TeamFigures({ soft = false, speaker, ring }: {
+  soft?: boolean
+  speaker?: string
+  ring?: ReactNode
+}) {
+  return team.map(({ portrait, label }) => <figure key={portrait}>
+    <div className={`landing-portrait landing-portrait--${portrait}`}>
+      {speaker === portrait && ring}
+      {soft
+        ? <img src={`${import.meta.env.BASE_URL}landing/${portrait}-soft.webp`} alt="" width={224} height={224} />
+        : <span className="landing-portrait-crop">
+          <img src={`${import.meta.env.BASE_URL}landing/${portrait}.webp`} alt="" width={768} height={768} />
+        </span>}
+    </div>
+    <figcaption>{label}</figcaption>
+  </figure>)
+}
 
 function LandingTeamGrid({ fold, lightweight }: { fold: MotionValue<number>, lightweight: boolean }) {
   const gridRef = useRef<HTMLDivElement>(null)
@@ -45,22 +63,19 @@ function LandingTeamGrid({ fold, lightweight }: { fold: MotionValue<number>, lig
     setFadingOut(false)
   }
 
-  return <div className="landing-team-grid" ref={gridRef} style={{ "--speaker-fade": `${speakerFadeMs}ms` } as CSSProperties}>
-    {team.map(({ portrait, label }) => <figure key={portrait}>
-      <div className={`landing-portrait landing-portrait--${portrait}`}>
-        {portrait === speaker && <LandingSpeakerRing
-          animated={inView && open && !reducedMotion}
-          lightweight={lightweight}
-          fadingOut={fadingOut}
-          onFadeOutComplete={passTurn}
-        />}
-        <span className="landing-portrait-crop">
-          <img src={`${import.meta.env.BASE_URL}landing/${portrait}.webp`} alt="" width={768} height={768} />
-        </span>
-      </div>
-      <figcaption>{label}</figcaption>
-    </figure>)}
-  </div>
+  return <>
+    {lightweight && <div className="landing-team-grid landing-team-soft" aria-hidden="true">
+      <TeamFigures soft />
+    </div>}
+    <div className="landing-team-grid" ref={gridRef} style={{ "--speaker-fade": `${speakerFadeMs}ms` } as CSSProperties}>
+      <TeamFigures speaker={speaker} ring={<LandingSpeakerRing
+        animated={inView && open && !reducedMotion}
+        lightweight={lightweight}
+        fadingOut={fadingOut}
+        onFadeOutComplete={passTurn}
+      />} />
+    </div>
+  </>
 }
 
 export function LandingOpening({ onStart }: { onStart: () => void }) {
