@@ -4,6 +4,7 @@
 
 | Дата | Тип | Область | Запись | Статус |
 |---|---|---|---|---|
+| 2026-11-29 | release | production | [Публикация мобильных эффектов 0.12.2](entries/2026-11/2026-11-29-mobile-landing-release.md) | done |
 | 2026-11-29 | fix | главная | [Перелив логотипа и кромка крышки на телефоне](entries/2026-11/2026-11-29-mobile-landing-materials.md) | done |
 | 2026-11-28 | fix | главная | [Чёрный экран после загрузки](entries/2026-11/2026-11-28-landing-black-screen.md) | done |
 | 2026-11-28 | release | production | [Публикация главной 0.12.0](entries/2026-11/2026-11-28-landing-release.md) | done |
