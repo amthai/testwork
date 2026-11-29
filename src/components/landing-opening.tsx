@@ -5,6 +5,7 @@ import { useInView, useReducedMotion } from "motion/react"
 import { LandingStartButton } from "@/components/landing-start-button"
 import { LandingSpeakerRing } from "@/components/landing-speaker-ring"
 import { LandingWordmark } from "@/components/landing-wordmark"
+import { LidDragInput } from "@/lib/lid-drag-input"
 import type { createLidShell } from "@/lib/lid-shell"
 
 const team = [
@@ -87,6 +88,7 @@ export function LandingOpening({ onStart }: { onStart: () => void }) {
     const track = stage.parentElement
     const motionPreference = matchMedia("(prefers-reduced-motion: no-preference)")
     const compactScreen = matchMedia("(max-width: 700px), (hover: none) and (pointer: coarse)")
+    const touchScroll = matchMedia("(pointer: coarse)")
     let shell: ReturnType<typeof createLidShell> | undefined
     let generation = 0
     let viewportKey = ""
@@ -94,6 +96,7 @@ export function LandingOpening({ onStart }: { onStart: () => void }) {
     let fold: number | undefined
     let frame: number | null = null
     let needsMeasure = true
+    const drag = new LidDragInput()
 
     const measure = () => {
       // Only measure normal-flow geometry. The rotating face has a different
@@ -120,7 +123,7 @@ export function LandingOpening({ onStart }: { onStart: () => void }) {
 
     const update = () => {
       if (!motionPreference.matches || track?.hasAttribute("data-static-lid")) return
-      const scrollTop = window.scrollY
+      const scrollTop = drag.sample(window.scrollY, performance.now(), touchScroll.matches)
       if (needsMeasure) {
         measure()
         needsMeasure = false
@@ -139,6 +142,7 @@ export function LandingOpening({ onStart }: { onStart: () => void }) {
       frame = requestAnimationFrame(() => {
         frame = null
         update()
+        if (motionPreference.matches && !track?.hasAttribute("data-static-lid") && drag.settling) scheduleUpdate()
       })
     }
 
@@ -186,7 +190,41 @@ export function LandingOpening({ onStart }: { onStart: () => void }) {
     void configureShell()
     motionPreference.addEventListener("change", configureShell)
     compactScreen.addEventListener("change", scheduleMeasure)
-    window.addEventListener("scroll", scheduleUpdate, { passive: true })
+    const onScroll = () => {
+      drag.observeScroll(window.scrollY)
+      scheduleUpdate()
+    }
+    const cancelDrag = () => {
+      drag.cancel()
+      scheduleUpdate()
+    }
+    const zoomed = () => Math.abs((window.visualViewport?.scale ?? 1) - 1) > 0.01
+    const onTouchStart = (event: TouchEvent) => {
+      const y = window.scrollY
+      if (!motionPreference.matches || track?.hasAttribute("data-static-lid") || event.touches.length !== 1 || zoomed()
+        || y < pinStart - window.innerHeight || y > pinStart + openingDistance + window.innerHeight) {
+        cancelDrag()
+        return
+      }
+      const point = event.touches[0]
+      drag.begin(point.identifier, point.clientX, point.clientY, y, event.timeStamp)
+    }
+    const onTouchMove = (event: TouchEvent) => {
+      if (event.touches.length !== 1 || zoomed()) return cancelDrag()
+      const point = event.touches[0]
+      if (drag.move(point.identifier, point.clientX, point.clientY, event.timeStamp)) scheduleUpdate()
+    }
+    const onTouchEnd = (event: TouchEvent) => {
+      for (const point of event.changedTouches) drag.finish(point.identifier, event.timeStamp, window.scrollY)
+      scheduleUpdate()
+    }
+    const passive = { passive: true, capture: true }
+    window.addEventListener("touchstart", onTouchStart, passive)
+    window.addEventListener("touchmove", onTouchMove, passive)
+    window.addEventListener("touchend", onTouchEnd, passive)
+    window.addEventListener("touchcancel", cancelDrag, passive)
+    window.addEventListener("blur", cancelDrag)
+    window.addEventListener("scroll", onScroll, { passive: true })
     const observer = new ResizeObserver(scheduleMeasure)
     observer.observe(stage)
     const intro = stage.querySelector(".landing-intro")
@@ -196,7 +234,12 @@ export function LandingOpening({ onStart }: { onStart: () => void }) {
     return () => {
       ++generation
       if (frame !== null) cancelAnimationFrame(frame)
-      window.removeEventListener("scroll", scheduleUpdate)
+      window.removeEventListener("touchstart", onTouchStart, true)
+      window.removeEventListener("touchmove", onTouchMove, true)
+      window.removeEventListener("touchend", onTouchEnd, true)
+      window.removeEventListener("touchcancel", cancelDrag, true)
+      window.removeEventListener("blur", cancelDrag)
+      window.removeEventListener("scroll", onScroll)
       canvas.removeEventListener("webglcontextlost", onContextLost)
       canvas.removeEventListener("webglcontextrestored", configureShell)
       motionPreference.removeEventListener("change", configureShell)
