@@ -1,5 +1,9 @@
 # Deployment report
 
+## Production — 0.12.5 — 2026-11-29
+
+Published commit `533460a` at 06:17 UTC. All 98 files served over HTTPS matched the mobile build tested on the local network. Both services passed their health checks with zero restarts. [Verification, backup and rollback](docs/knowledge/entries/2026-11/2026-11-29-mobile-lid-release.md).
+
 ## Production — 0.12.4 — 2026-11-29
 
 Published commit `373fa85` at 04:19 UTC. All 103 public files matched the build over HTTPS. Both services were healthy with zero restarts. [Verification, backup and rollback](docs/knowledge/entries/2026-11/2026-11-29-safari-focus-release.md).
