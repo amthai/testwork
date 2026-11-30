@@ -2,7 +2,6 @@
 
 import { forwardRef, useRef, useState, type InputHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
-import { fontWeights } from "@/lib/font-weight";
 import { useIcons } from "@/lib/icon-context";
 import { nestedRadius, useShape } from "@/lib/shape-context";
 import { useSize, type SizeVariant } from "@/lib/size-context";
@@ -92,10 +91,10 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           isFile && [
             // A file input lays its text out from the top, not centered like
             // a text input, so it gets the padding that puts the line where
-            // text sits: (36 - 2 - 20) / 2 = 7px, (28 - 2 - 18) / 2 = 4px
+            // text sits: (36 - 2 - 20) / 2 = 7px, (28 - 2 - 20) / 2 = 3px
             // compact. On the left it makes room for the icon: px + icon +
             // gap (12 + 16 + 8, 10 + 14 + 4 compact).
-            compact ? "py-1 pl-7" : "py-[7px] pl-9",
+            compact ? "py-[3px] pl-7" : "py-[7px] pl-9",
             !hasFile && "text-muted-foreground",
           ],
           isNumber && [
@@ -107,7 +106,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           ],
           className
         )}
-        style={{ fontWeight: fontWeights.normal, ...style }}
+        style={style}
         onChange={(e) => {
           if (isFile) setHasFile(!!e.currentTarget.files?.length);
           onChange?.(e);

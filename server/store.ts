@@ -36,6 +36,9 @@ export class Store {
     const row = this.db.prepare("SELECT owner,data FROM sessions WHERE id=?").get(id) as Row | undefined
     return row && (!owner || row.owner === owner) ? sessionSchema.parse(JSON.parse(row.data)) : null
   }
+  hasSessions(owner: string) {
+    return this.db.prepare("SELECT 1 FROM sessions WHERE owner=? LIMIT 1").get(owner) !== undefined
+  }
   list(owner: string) {
     return (this.db.prepare("SELECT data FROM sessions WHERE owner=? ORDER BY created_at DESC LIMIT 30").all(owner) as { data: string }[])
       .map(row => sessionSchema.parse(JSON.parse(row.data)))

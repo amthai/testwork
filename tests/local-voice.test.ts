@@ -55,7 +55,7 @@ test("local voice routes isolate calls, transcribe audio, deliver and interrupt 
     const target = new URL(url)
     if (target.origin === "https://api.deepseek.com") {
       const body = JSON.parse(String(init?.body))
-      if (!body.text) return modelReply("Привет! Я Денис. Как тебя зовут?", true)
+      if (!body.text) return modelReply("Привет! Я ИИ-агент. Как тебя зовут?", true)
       if (body.text.format.name === "assignment_requirements") return modelReply(brief.analysis)
       if (body.text.format.name === "dialogue") {
         assert.ok(body.instructions.includes(teamDialogueInstructions()))
@@ -122,6 +122,8 @@ test("local voice routes isolate calls, transcribe audio, deliver and interrupt 
   for (const [input, expected] of [
     ["О'кей, я открыл. Могу начинать", /начинай/u],
     ["Я открыл фигму. Могу начинать рассказ.", /начинай/u],
+    ["ИИ-агент, ты тут?", /я здесь/iu],
+    ["ИИ агент", /я здесь/iu],
     ["Денис, ты тут", /я здесь/iu],
     ["Денис", /я здесь/iu],
     ["Я могу начинать", /начинай/u],
@@ -313,7 +315,7 @@ test("Piper switches voice per speaker, retains it for a clarification and rejec
 })
 
 for (const ending of ["requested", "voice"] as const) {
-  test(`Denis learns a spoken name, personalizes the ${ending} farewell and waits for playback`, async t => {
+  test(`the AI agent learns a spoken name, personalizes the ${ending} farewell and waits for playback`, async t => {
     let candidate = "Анна"
     let closingRequests = 0
     const closing = "Анна, рад был с тобой пообщаться! Удачи на защите, до встречи!"
@@ -337,7 +339,7 @@ for (const ending of ["requested", "voice"] as const) {
         assert.equal(JSON.parse(body.input).participantName, "Анна")
         return modelReply(closing, true)
       }
-      return modelReply("Привет, я Денис! Как тебя зовут?", true)
+      return modelReply("Привет, я ИИ-агент! Как тебя зовут?", true)
     })
     const store = new Store(":memory:")
     const { app } = await buildApp(config, { store, serveStatic: false })

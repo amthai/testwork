@@ -9,8 +9,7 @@
 //     carry meaning.
 //   - shape: rounded, pill or sharp corners (ShapeProvider).
 //   - size: the 36px default step or the 28px compact one (SizeProvider).
-//   - icons: Lucide, unless you pass another set (icons-tabler,
-//     icons-phosphor, icons-hugeicons, icons-untitledui) or your own map.
+//   - icons: Tabler, with optional overrides for individual roles.
 //
 // In a Next.js app router project the root layout is a server component, and
 // an icon map is made of functions, which can't cross into a client
@@ -32,7 +31,7 @@ export interface FluidProviderProps {
   /** Size step of every control. Readable and switchable at runtime through
    *  useSizeContext(). */
   size?: SizeVariant;
-  /** Icons by slot name. Slots left out keep Lucide. Pass a module-scope
+  /** Icons by slot name. Slots left out keep Tabler. Pass a module-scope
    *  object: a new object each render re-renders every icon. */
   icons?: Partial<Record<IconName, IconComponent>>;
 }

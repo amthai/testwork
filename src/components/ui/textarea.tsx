@@ -2,7 +2,6 @@
 
 import { forwardRef, type TextareaHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
-import { fontWeights } from "@/lib/font-weight";
 import { useShape } from "@/lib/shape-context";
 import { useSize, type SizeVariant } from "@/lib/size-context";
 
@@ -41,12 +40,12 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           "focus:border-foreground/40 aria-invalid:focus:border-foreground/40 focus:bg-secondary",
           "disabled:opacity-50 disabled:pointer-events-none",
           // The first line sits where an Input's text does: (36 - 2 - 20) / 2
-          // = 7px of padding, (28 - 2 - 18) / 2 = 4px compact. The minimum is
+          // = 7px of padding, (28 - 2 - 20) / 2 = 3px compact. The minimum is
           // three body lines plus that padding and the border.
-          compact ? "min-h-[64px] py-1" : "min-h-[76px] py-[7px]",
+          compact ? "min-h-[68px] py-[3px]" : "min-h-[76px] py-[7px]",
           // It stops growing at ten lines and scrolls from there, so a long
           // paste can't push the form off screen; a className max-h overrides.
-          compact ? "max-h-[190px]" : "max-h-[216px]",
+          compact ? "max-h-[208px]" : "max-h-[216px]",
           // A full pill radius on a multi-line box reads as a blob, so the
           // pill shape steps down to its merged radius here.
           shape.variant === "pill" ? shape.mergedBg : shape.input,
@@ -54,7 +53,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           sizeClasses.field,
           className
         )}
-        style={{ fontWeight: fontWeights.normal, ...style }}
+        style={style}
         {...props}
       />
     );

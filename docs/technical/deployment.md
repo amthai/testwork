@@ -28,7 +28,7 @@ compose.yaml публикует порт только на loopback, запус�
 
 Для Compose APP_ORIGIN задаётся в окружении запуска либо через --env-file .env.local. По умолчанию production origin — https://proof.uisamurai.ru. Внутренний порт закрыт от внешней сети; доверяется ровно один proxy hop. Nginx должен передавать Host, X-Forwarded-Proto и X-Forwarded-For.
 
-Для фото задания host Nginx должен пропускать до 4 MiB (`client_max_body_size 4m` в proxy location). Локальные шаблоны host-nginx-site.conf и host-nginx-bootstrap.conf обновлены; на действующий сервер автоматически не применяются. Перед релизом синхронизировать конфигурацию и выполнить nginx -t. Само приложение строже: /api/briefs — до 3.7 MB, PCM-реплика — до 960000 байт, общий предел — 400000 байт. [Nginx: client_max_body_size](https://nginx.org/en/docs/http/ngx_http_core_module.html#client_max_body_size).
+Для пакета из 10 фото host Nginx задаёт `client_max_body_size 12m` в точном маршруте `/api/briefs` и `4m` в основном proxy location. Перед релизом синхронизировать конфигурацию с шаблоном host-nginx-site.conf или host-nginx-bootstrap.conf и выполнить `nginx -t`. Приложение принимает до 12 150 000 байт на `/api/briefs`, до 960 000 байт для PCM-реплики и до 400 000 байт на остальных маршрутах. [Директива client_max_body_size в Nginx](https://nginx.org/en/docs/http/ngx_http_core_module.html#client_max_body_size).
 
 ## Health
 

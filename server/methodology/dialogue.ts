@@ -1,6 +1,6 @@
 import { z } from "zod"
 import { turnPlanSchema } from "../../src/lib/methodology.js"
-import { callScript, roleName } from "../../src/lib/roles/design-lead.js"
+import { callScript } from "../../src/lib/roles/design-lead.js"
 
 export const dialogueSchema = z.object({
   action: z.enum(["listen", "pause", "wait", "introduce", "reply", "questions", "presentation", "answer", "wrap_up", "finish"]),
@@ -10,16 +10,17 @@ export const dialogueSchema = z.object({
 })
 export type Dialogue = z.infer<typeof dialogueSchema>
 
+export const normalizeTurn = (text: string) => text.toLocaleLowerCase("ru").replaceAll("ё", "е").replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/gu, " ").trim()
+
 // Match a complete floor check. Quoted questions and the presentation itself
 // still go through the contextual dialogue model.
 export function presentationCheckIn(text: string) {
-  const words = text.toLowerCase().replace(/[’']/gu, "").replace(/[.,!?…—\s]+/gu, " ").trim()
+  const words = normalizeTurn(text.replace(/[’']/gu, ""))
   const request = words.replace(/^(?:(?:ну|так|окей|хорошо|вс[её]) )+/u, "")
     .replace(/^(?:я )?(?:открыл[а]?|включил[а]?|подключил[а]?)(?: (?:фигму|figma|макет|экран|показ|демонстрацию))? /u, "")
-  const name = roleName.toLocaleLowerCase("ru")
-  if (request === name) return "presence"
-  let addressed = request.startsWith(name + " ") ? request.slice(name.length + 1) : request
-  if (addressed.endsWith(" " + name)) addressed = addressed.slice(0, -name.length - 1)
+  const addressed = request.replace(/^(?:(?:ии|и и|ai) агент|денис)(?: |$)/u, "")
+    .replace(/(?:^| )(?:(?:ии|и и|ai) агент|денис)$/u, "")
+  if (request && !addressed) return "presence"
   if (/^(?:я )?(?:могу(?: ли я)?|можно(?: (?:мне|я))?) (?:уже )?(?:начать|начинать)(?: (?:рассказ|презентацию|показ|защиту|рассказывать|показывать))?$/u.test(addressed)) return "start"
   if (/^(?:ты (?:тут|здесь|на связи)|ты меня слышишь|меня слышно|слышишь меня)$/u.test(addressed)) return "presence"
   return null
@@ -58,7 +59,6 @@ export function isBriefQuestion(text: string) {
   return /^(?:а |подскажи[, ]+|скажи[, ]+)?(?:сколько (?:времени|часов|дней|минут)|како(?:й|е|вы|ие) (?:дедлайн|срок|ограничени|требовани)|(?:обязательно|нужно|надо) ли .*(?:компонент|прототип|интервью|исследовани)|что (?:обязательно |именно )?(?:требуется|нужно сдать))/u.test(query)
 }
 
-const normalizeTurn = (text: string) => text.toLocaleLowerCase("ru").replaceAll("ё", "е").replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/gu, " ").trim()
 export function explicitAnswerEnd(text: string) {
   return /^(?:ну )?(?:все |да )?(?:это (?:весь )?мой ответ|я закончил(?:а)?(?: отвечать| ответ)?|(?:можешь |давай )?(?:задавай|задать) следующий вопрос|(?:можно |давай )?(?:переходить|перейдем) к следующему вопросу|следующий вопрос|давай дальше|идем дальше|перейдем к следующему)[ ]*$/u.test(normalizeTurn(text))
 }

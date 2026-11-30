@@ -15,6 +15,7 @@ import { speechReady } from "./local-voice.js"
 import type { Provider } from "./provider.js"
 import { AppError } from "./errors.js"
 import { publicServiceMessage } from "../src/lib/service-errors.js"
+import { MAX_BRIEF_UPLOAD_BYTES } from "../src/lib/methodology.js"
 
 const hash = (value: string) => createHash("sha256").update(value).digest("hex")
 const idSchema = z.object({ id: z.string().uuid() })
@@ -41,10 +42,9 @@ export async function buildApp(config: Config, options: { store?: Store; provide
     if (!identity.authorized) throw new AppError(403, "access_required", "Введи код доступа перед началом защиты.")
     return identity.id
   }
-  const ownedSession = (request: FastifyRequest) => {
-    const identity = owner(request)
+  const ownedSession = (request: FastifyRequest, ownerId = owner(request).id) => {
     const { id } = idSchema.parse(request.params)
-    const session = store.get(id, identity.id)
+    const session = store.get(id, ownerId)
     if (!session) throw new AppError(404, "not_found", "Сессия не найдена или срок хранения истёк.")
     return session
   }
@@ -83,7 +83,7 @@ export async function buildApp(config: Config, options: { store?: Store; provide
       reply.setCookie("proof_owner", token, { httpOnly: true, secure: config.APP_ORIGIN.startsWith("https://"), sameSite: "strict", path: "/", maxAge: config.RETENTION_DAYS * 86400 })
       identity = { id, authorized: !config.PROOF_ACCESS_CODE }
     }
-    return { configured: hasCallCredentials(config), provider: config.PROOF_PROVIDER, ttsProvider: config.PROOF_PROVIDER === "openai" ? "openai" : config.PROOF_TTS_PROVIDER, accessRequired: Boolean(config.PROOF_ACCESS_CODE), authorized: identity.authorized, maxDurationSeconds: config.MAX_SESSION_SECONDS, retentionDays: config.RETENTION_DAYS }
+    return { configured: hasCallCredentials(config), provider: config.PROOF_PROVIDER, ttsProvider: config.PROOF_PROVIDER === "openai" ? "openai" : config.PROOF_TTS_PROVIDER, accessRequired: Boolean(config.PROOF_ACCESS_CODE), authorized: identity.authorized, hasRehearsals: store.hasSessions(identity.id), maxDurationSeconds: config.MAX_SESSION_SECONDS, retentionDays: config.RETENTION_DAYS }
   })
   app.post("/api/access", { config: { rateLimit: { max: 8, timeWindow: "15 minutes" } } }, async request => {
     const identity = owner(request)
@@ -93,7 +93,7 @@ export async function buildApp(config: Config, options: { store?: Store; provide
     return { authorized: true }
   })
   app.get("/api/sessions", async request => ({ sessions: store.list(owner(request).id) }))
-  app.post("/api/briefs", { bodyLimit: 3_700_000, config: { rateLimit: { max: 8, timeWindow: "1 hour" } } }, async request => {
+  app.post("/api/briefs", { bodyLimit: MAX_BRIEF_UPLOAD_BYTES, config: { rateLimit: { max: 8, timeWindow: "1 hour" } } }, async request => {
     const identity = authorized(request)
     return sessions.prepare(identity, request.body)
   })
@@ -203,7 +203,13 @@ export async function buildApp(config: Config, options: { store?: Store; provide
     sessions.generate(session.id)
     return store.get(session.id)
   })
-  app.delete("/api/sessions/:id", async request => { const session = ownedSession(request); await sessions.interrupt(session.id, "Сессия удалена."); store.delete(session.id); return { ok: true } })
+  app.delete("/api/sessions/:id", async request => {
+    const ownerId = owner(request).id
+    const session = ownedSession(request, ownerId)
+    await sessions.interrupt(session.id, "Сессия удалена.")
+    store.delete(session.id)
+    return { ok: true, hasRehearsals: store.hasSessions(ownerId) }
+  })
   if (options.serveStatic !== false && existsSync(resolve("dist/index.html"))) {
     await app.register(staticFiles, {
       root: resolve("dist"), wildcard: false, cacheControl: true, maxAge: "1d",

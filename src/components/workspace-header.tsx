@@ -1,22 +1,31 @@
-import type { ReactNode } from "react"
+import { useContext, type ReactNode } from "react"
 import { Logo } from "@/components/logo"
+import { Button } from "@/components/ui/button"
+import { HasRehearsalsContext } from "@/lib/history-availability"
 
 type Props = {
-  current: "studio" | "history"
+  current: "landing" | "studio" | "history"
   openInNewTab?: boolean
   onHome?: () => void
   children?: ReactNode
 }
 
 export function WorkspaceHeader({ current, openInNewTab, onHome, children }: Props) {
+  const hasRehearsals = useContext(HasRehearsalsContext)
+  const landing = current === "landing"
   const linkProps = openInNewTab ? { target: "_blank", rel: "noopener", title: "Откроется в новой вкладке" } : undefined
-  return <header className="workspace-header">
+  return <header className={landing ? "workspace-header landing-brand" : "workspace-header"}>
     <div className="header-inner">
-      <Logo onClick={onHome} />
-      <nav className="studio-nav" aria-label="Разделы «Вслух»">
-        <a {...linkProps} href="#studio" aria-current={current === "studio" ? "page" : undefined}>Студия</a>
-        <a {...linkProps} href="#history" aria-current={current === "history" ? "page" : undefined}>Мои защиты</a>
-      </nav>
+      {landing ? <div className="workspace-logo"><Logo /></div> : onHome ? (
+        <button type="button" className="workspace-logo" aria-label="Вслух — на главную" onClick={onHome}><Logo /></button>
+      ) : (
+        <a {...linkProps} href="#studio" className="workspace-logo" aria-label="Вслух — на главную"><Logo /></a>
+      )}
+      {hasRehearsals && <nav className="workspace-nav" aria-label="Разделы «Вслух»">
+        <Button asChild variant="secondary" className="workspace-history-link">
+          <a {...linkProps} href="#history" aria-current={current === "history" ? "page" : undefined}>Мои репетиции</a>
+        </Button>
+      </nav>}
       {children && <div className="header-end">{children}</div>}
     </div>
   </header>

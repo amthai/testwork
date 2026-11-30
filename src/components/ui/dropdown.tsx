@@ -26,7 +26,7 @@ import {
   SelectionBackgrounds,
 } from "@/hooks/use-merge-split";
 import { usePopupShape } from "@/lib/shape-context";
-import { SizeProvider, useSize, typeClass, type SizeVariant } from "@/lib/size-context";
+import { SizeProvider, type SizeVariant } from "@/lib/size-context";
 import { Elevated } from "@/lib/elevated";
 import {
   PopupShield,
@@ -1129,21 +1129,13 @@ DropdownSubContent.displayName = "DropdownSubContent";
 // ---------------------------------------------------------------------------
 
 const DropdownLabel = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => {
-    // Group labels are the caption role of the type scale — see /docs/sizes.
-    const compact = useSize().variant === "compact";
-    return (
+  ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn(
-        "px-2 py-1.5 shrink-0 text-muted-foreground",
-        typeClass("caption", compact ? "compact" : "default"),
-        className
-      )}
+      className={cn("px-2 py-1.5 shrink-0 type-caption text-muted-foreground", className)}
       {...props}
     />
-    );
-  }
+  )
 );
 
 DropdownLabel.displayName = "DropdownLabel";

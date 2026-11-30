@@ -8,15 +8,6 @@ import {
   useMemo,
   type ReactNode,
 } from "react";
-import {
-  typeStyles,
-  typeScale,
-  typeClasses,
-  typeClass,
-  type TypeScaleRole,
-  type TypeScalePair,
-  type TypeScaleStep,
-} from "@/lib/type-scale";
 
 type SizeVariant = "default" | "compact";
 
@@ -40,8 +31,6 @@ interface SizeClasses {
   text: string;
   /** Editable text uses the body role at either density. */
   field: string;
-  /** One class string per type role at this step (size + leading). */
-  type: Record<TypeScaleRole, string>;
   /** Horizontal padding of bounded controls (select trigger, inputs). */
   px: string;
   /** Horizontal padding of list/menu rows, which sit inside a padded popup
@@ -65,9 +54,8 @@ const sizeMap: Record<SizeVariant, SizeClasses> = {
     controlHeight: 36,
     segmentItem: "h-7",
     segmentPad: "p-1",
-    text: typeClasses.default.caption,
-    field: typeClasses.default.body,
-    type: typeClasses.default,
+    text: "type-caption",
+    field: "type-text",
     px: "px-3",
     itemPx: "px-2",
     gap: "gap-2",
@@ -80,32 +68,14 @@ const sizeMap: Record<SizeVariant, SizeClasses> = {
     controlHeight: 28,
     segmentItem: "h-6",
     segmentPad: "p-0.5",
-    text: typeClasses.compact.caption,
-    field: typeClasses.compact.body,
-    type: typeClasses.compact,
+    text: "type-caption",
+    field: "type-text",
     px: "px-2.5",
     itemPx: "px-1.5",
     gap: "gap-1",
     icon: 14,
   },
 };
-
-/** The type scale resolved for the active ladder step (font size in px per
- *  role): explicit override > surrounding SizeProvider > "default". Line
- *  heights live in `typeStyles` and the --lh-* tokens. */
-function useTypeScale(
-  override?: SizeVariant | null
-): Record<TypeScaleRole, number> {
-  const variant = useSizeVariant(override);
-  return {
-    display: typeScale.display[variant],
-    title: typeScale.title[variant],
-    subtitle: typeScale.subtitle[variant],
-    body: typeScale.body[variant],
-    caption: typeScale.caption[variant],
-    micro: typeScale.micro[variant],
-  };
-}
 
 interface SizeContextValue {
   size: SizeVariant;
@@ -171,17 +141,9 @@ export {
   useSize,
   useSizeVariant,
   useSizeContext,
-  useTypeScale,
   sizeMap,
-  typeStyles,
-  typeScale,
-  typeClasses,
-  typeClass,
 };
 export type {
   SizeVariant,
   SizeClasses,
-  TypeScaleRole,
-  TypeScalePair,
-  TypeScaleStep,
 };

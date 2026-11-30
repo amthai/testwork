@@ -32,6 +32,7 @@ export type DefenseSession = z.infer<typeof sessionSchema>
 export const bootstrapSchema = z.object({
   ttsProvider: z.enum(["openai", "piper", "yandex"]).optional(),
   provider: z.enum(["openai", "deepseek"]).default("openai"), configured: z.boolean(), accessRequired: z.boolean(), authorized: z.boolean(),
+  hasRehearsals: z.boolean().default(false),
   maxDurationSeconds: z.number(), retentionDays: z.number(),
 })
 export type Bootstrap = z.infer<typeof bootstrapSchema>

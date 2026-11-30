@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
-import { ImagePlus, Loader2, X } from "lucide-react"
+import { IconPhotoPlus, IconLoader2, IconX } from "@tabler/icons-react"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
+import { Separator } from "@/components/ui/separator"
 import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
 import { api, errorMessage } from "@/lib/api"
@@ -8,12 +9,12 @@ import { MAX_BRIEF_IMAGES, type Brief, type BriefImage } from "@/lib/methodology
 import { BRIEF_IMAGE_ACCEPT, prepareBriefImage, validateBriefFile } from "@/lib/brief-images"
 
 type Props = {
-  provider?: "openai" | "deepseek"; text: string; images: BriefImage[]; brief: Brief | null; disabled: boolean; canSave: boolean
+  text: string; images: BriefImage[]; brief: Brief | null; disabled: boolean; canSave: boolean
   onText: (text: string) => void; onImages: (images: BriefImage[]) => void
   onContinue: () => void; onPrepared: (brief: Brief | null) => void; onBusyChange: (busy: boolean) => void
 }
 
-export function AssignmentBrief({ provider, text, images, brief, disabled, canSave, onText, onImages, onPrepared, onContinue, onBusyChange }: Props) {
+export function AssignmentBrief({ text, images, brief, disabled, canSave, onText, onImages, onPrepared, onContinue, onBusyChange }: Props) {
   const [busy, setBusy] = useState(false)
   const [loadingImages, setLoadingImages] = useState(false)
   const [error, setError] = useState("")
@@ -30,7 +31,7 @@ export function AssignmentBrief({ provider, text, images, brief, disabled, canSa
   const addImages = async (files: File[]) => {
     if (locked || !files.length) return
     setError(""); setDragging(false)
-    if (files.length + images.length > MAX_BRIEF_IMAGES) { setError("Можно добавить до трёх фото. Удали лишнее или выбери меньше файлов."); return }
+    if (files.length + images.length > MAX_BRIEF_IMAGES) { setError(`Можно добавить до ${MAX_BRIEF_IMAGES} фото. Удали лишнее или выбери меньше файлов.`); return }
     const current = ++generation.current
     setLoadingImages(true)
     try {
@@ -52,24 +53,30 @@ export function AssignmentBrief({ provider, text, images, brief, disabled, canSa
 
   return <form id="assignment-form" aria-label="Материалы задания" className="space-y-5" onSubmit={event => { event.preventDefault(); void save() }}>
     <div>
-      <div className="flex items-center justify-between gap-3"><label htmlFor="assignment-text" className="text-sm font-medium">Текст задания</label><span className="text-sm tabular-nums text-muted-foreground">{text.length.toLocaleString("ru")} / 16 000</span></div>
-      <Textarea id="assignment-text" rows={6} maxLength={16000} value={text} disabled={locked} onChange={e => { onText(e.target.value); onPrepared(null); setError("") }} placeholder="Вставь задание работодателя: что нужно сделать, какой результат ожидается и какие есть ограничения." aria-describedby="assignment-hint" className="mt-2 block w-full min-h-32 rounded-xl border-0 bg-secondary/70 p-4 leading-(--copy-leading) focus-visible:outline-2 focus-visible:outline-ring" />
-      <p id="assignment-hint" className="mt-2 text-sm leading-(--copy-leading) text-muted-foreground">От 40 символов. Если прикрепишь фото, текст необязателен.</p>
+      <div className="flex items-center justify-between gap-3"><label htmlFor="assignment-text" className="type-text">Текст задания</label><span className="type-caption tabular-nums text-muted-foreground">{text.length.toLocaleString("ru")} / 16 000</span></div>
+      <Textarea id="assignment-text" rows={6} maxLength={16000} value={text} disabled={locked} onChange={e => { onText(e.target.value); onPrepared(null); setError("") }} placeholder="Вставь задание работодателя: что нужно сделать, какой результат ожидается и какие есть ограничения." aria-describedby="assignment-hint" className="mt-2 block w-full min-h-32 rounded-xl border-0 bg-secondary/70 p-4 focus-visible:outline-2 focus-visible:outline-ring" />
+      <p id="assignment-hint" className="mt-2 type-caption text-muted-foreground">От 40 символов. Если прикрепишь фото, текст необязателен.</p>
     </div>
-    <div className={`rounded-2xl p-4 transition-colors sm:p-5 ${dragging ? "bg-secondary" : "bg-secondary/60"}`}
+    <Separator />
+    <div className="rounded-xl transition-colors data-[dragging]:bg-secondary" data-dragging={dragging || undefined}
       onDragOver={event => { event.preventDefault(); if (!locked) setDragging(true) }}
       onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false) }}
       onDrop={event => { event.preventDefault(); setDragging(false); void addImages(Array.from(event.dataTransfer.files)) }}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div><p className="text-sm font-medium">Фото или скриншоты</p><p className="mt-1 text-sm leading-(--copy-leading) text-muted-foreground">До 3 фото · JPG, PNG, WebP · до 10 МБ каждое</p></div>
-        <Button type="button" variant="tertiary" className="h-10 w-fit shrink-0 px-4" disabled={locked || images.length >= MAX_BRIEF_IMAGES} onClick={() => fileInput.current?.click()}>{loadingImages ? <Loader2 className="animate-spin" /> : <ImagePlus />}{loadingImages ? "Готовим фото…" : "Прикрепить фото"}</Button>
+        <div><p className="type-text">Фото или скриншоты</p><p className="mt-1 type-caption text-muted-foreground">До {MAX_BRIEF_IMAGES} файлов · JPG, PNG, WebP · до 10 МБ каждый</p></div>
+        <Button type="button" variant="secondary" className="h-10 w-fit shrink-0 px-4" disabled={locked || images.length >= MAX_BRIEF_IMAGES} onClick={() => fileInput.current?.click()}>{loadingImages ? <IconLoader2 className="motion-safe:animate-spin" /> : <IconPhotoPlus />}{loadingImages ? "Готовим фото…" : "Прикрепить фото"}</Button>
         <input ref={fileInput} type="file" accept={BRIEF_IMAGE_ACCEPT} multiple tabIndex={-1} className="hidden" aria-label="Фото задания" disabled={locked} onChange={event => { const files = Array.from(event.target.files ?? []); event.target.value = ""; void addImages(files) }} />
       </div>
-      {images.length > 0 && <ul className="mt-4 space-y-2" aria-label="Прикреплённые фото">{images.map((image, index) => <li key={image.id} className="flex items-center gap-3 rounded-xl bg-card p-2">
-        <button type="button" className="shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-brand" aria-label={`Посмотреть фото ${index + 1}`} onClick={event => { previewTrigger.current = event.currentTarget; setPreviewImage(image) }}><img src={image.dataUrl} alt={`Фото задания ${index + 1}`} className="size-14 rounded-full object-cover" /></button>
-        <div className="min-w-0 flex-1"><p className="truncate text-sm" title={image.name}>{image.name}</p><p className="mt-1 text-sm text-muted-foreground">Фото {index + 1}</p></div>
-        <Button type="button" variant="ghost" size="icon" className="size-10 shrink-0 text-muted-foreground" aria-label={`Удалить фото ${index + 1}`} disabled={locked} onClick={() => { onImages(images.filter(item => item.id !== image.id)); onPrepared(null); setError("") }}><X /></Button>
-      </li>)}</ul>}
+      {images.length > 0 && <ul className="mt-4 flex flex-wrap gap-3" aria-label="Прикреплённые фото">
+        {images.map((image, index) => <li key={image.id} className="relative size-18">
+          <button type="button" className="block size-full cursor-pointer overflow-hidden rounded-lg focus-visible:outline-2 focus-visible:outline-brand" aria-label={`Посмотреть фото ${index + 1}`} aria-haspopup="dialog" title={image.name} onClick={event => { previewTrigger.current = event.currentTarget; setPreviewImage(image) }}>
+            <img src={image.dataUrl} alt="" className="size-full object-cover" />
+          </button>
+          <Button type="button" variant="secondary" size="icon-compact" className="absolute top-1 right-1" aria-label={`Удалить фото ${index + 1}`} disabled={locked} onClick={() => { onImages(images.filter(item => item.id !== image.id)); onPrepared(null); setError("") }}>
+            <IconX />
+          </Button>
+        </li>)}
+      </ul>}
     </div>
     <Dialog open={Boolean(previewImage)} onOpenChange={open => { if (!open) setPreviewImage(null) }}>
       <DialogContent size="xl" aria-describedby={undefined} onCloseAutoFocus={event => { event.preventDefault(); previewTrigger.current?.focus() }}>
@@ -77,13 +84,6 @@ export function AssignmentBrief({ provider, text, images, brief, disabled, canSa
         {previewImage && <img src={previewImage.dataUrl} alt="Прикреплённое задание в полном размере" className="mx-auto mt-3 max-h-[70svh] max-w-full object-contain" />}
       </DialogContent>
     </Dialog>
-    <p className="text-base leading-(--copy-leading) text-muted-foreground">Денис получит задание как контекст для разговора. Текст с фото распознаёт {provider === "deepseek" ? "DeepSeek" : provider === "openai" ? "OpenAI" : "модель"}. Черновик хранится 24 часа, после звонка задание сохраняется вместе с защитой. Сами фото остаются во вкладке и передаются только для распознавания.</p>
-    {error && <div role="alert" className="rounded-xl bg-neutral-50 p-4 text-base leading-(--copy-leading) text-neutral-950"><p>{error}</p><p className="mt-1 text-sm text-neutral-900/80">Материалы остались здесь. Можно повторить действие.</p></div>}
-    {brief && <Button type="button" variant="ghost" className="mt-3 h-auto p-0 text-sm text-muted-foreground" disabled={locked} onClick={async () => {
-        const current = ++generation.current; setBusy(true)
-        try { await api.deleteBrief(); if (generation.current === current) { onPrepared(null); onText(""); onImages([]); setError("") } }
-        catch (cause) { if (generation.current === current) setError(errorMessage(cause)) }
-        finally { if (generation.current === current) setBusy(false) }
-      }}>Удалить задание</Button>}
+    {error && <div role="alert" className="rounded-xl bg-destructive-light p-4 type-text text-foreground"><p>{error}</p><p className="mt-1 type-caption text-muted-foreground">Материалы остались здесь. Можно повторить действие.</p></div>}
   </form>
 }

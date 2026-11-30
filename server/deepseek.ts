@@ -10,7 +10,7 @@ import { speakerStyle, teamBriefReplyInstructions, teamDialogueInstructions, tea
 import { type Config } from "./config.js"
 import { AppError } from "./errors.js"
 import { LocalVoiceCall, speechReady } from "./local-voice.js"
-import { dialogueSchema, isBriefQuestion } from "./methodology/dialogue.js"
+import { dialogueSchema, isBriefQuestion, normalizeTurn } from "./methodology/dialogue.js"
 import { OpenAIProvider, StructuredAnalysis, type Provider } from "./provider.js"
 
 const openingPlanSchema = turnPlanSchema.omit({ assessment: true }).extend({
@@ -96,7 +96,7 @@ export class DeepSeekProvider extends StructuredAnalysis implements Provider {
       if (result.status !== "completed") return ""
       const words = result.output_text.trim()
       if (instructions === greetingInstructions) {
-        const namedInterviewer = words.toLocaleLowerCase("ru").includes(roleName.toLocaleLowerCase("ru"))
+        const namedInterviewer = normalizeTurn(words).includes(normalizeTurn(roleName))
         const asksName = /зовут|имя|обращаться|обратиться|называть|назвать|представишься/iu.test(words)
         if (!namedInterviewer || !asksName) return ""
       }

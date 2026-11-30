@@ -5,8 +5,10 @@ export const areaSchema = z.enum(["approach", "ux", "argumentation", "presentati
 export type Area = z.infer<typeof areaSchema>
 export const areaLabels: Record<Area, string> = { approach: "Подход и процесс", ux: "UX и сценарии", argumentation: "Аргументация", presentation: "Презентация", deliverables: "Результат по заданию", business: "Влияние на бизнес", systems: "Правила и исключения" }
 export const briefTextSchema = z.string().trim().min(40).max(16000)
-export const MAX_BRIEF_IMAGES = 3
+export const MAX_BRIEF_IMAGES = 10
 export const MAX_BRIEF_IMAGE_URL = 1_200_000
+// Allow room for UTF-8 text, JSON escapes and image metadata alongside the data URLs.
+export const MAX_BRIEF_UPLOAD_BYTES = MAX_BRIEF_IMAGES * MAX_BRIEF_IMAGE_URL + 150_000
 export const briefImageSchema = z.object({
   id: z.string().uuid(), name: z.string().trim().min(1).max(160),
   dataUrl: z.string().max(MAX_BRIEF_IMAGE_URL).regex(/^data:image\/jpeg;base64,(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/),

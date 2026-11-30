@@ -1,5 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
+import { randomUUID } from "node:crypto"
 import { briefInputSchema, briefSchema, type BriefImage } from "../src/lib/methodology.js"
 import { canOpenPreparationStep } from "../src/lib/preparation.js"
 import { validateBriefFile } from "../src/lib/brief-images.js"
@@ -24,9 +25,10 @@ test("preparation gates require a saved assignment, then connected devices; goin
 })
 test("assignment accepts text, photos alone, or both, with bounded and unique attachments", () => {
   assert.ok(briefInputSchema.safeParse({ text: briefText }).success)
-  assert.ok(briefInputSchema.safeParse({ images: [image] }).success)
+  const images = Array.from({ length: 10 }, () => ({ ...image, id: randomUUID() }))
+  assert.ok(briefInputSchema.safeParse({ images }).success)
   assert.ok(briefInputSchema.safeParse({ text: "Контекст", images: [image] }).success)
-  for (const input of [{ text: "Коротко" }, { text: "a".repeat(16001) }, { images: [image, image] }, { images: Array(4).fill(image) }, { images: [{ ...image, dataUrl: "https://example.com/photo.jpg" }] }]) assert.equal(briefInputSchema.safeParse(input).success, false)
+  for (const input of [{ text: "Коротко" }, { text: "a".repeat(16001) }, { images: [image, image] }, { images: [...images, image] }, { images: [{ ...image, dataUrl: "https://example.com/photo.jpg" }] }]) assert.equal(briefInputSchema.safeParse(input).success, false)
 })
 test("original file validation rejects empty, oversize and unsupported photos", () => {
   for (const type of ["image/png", "image/jpeg", "image/webp"]) assert.doesNotThrow(() => validateBriefFile({ type, size: 1000 }))

@@ -1,0 +1,61 @@
+@font-face {
+  font-family: "Suisse Intl";
+  src: url("/landing/fonts/SuisseIntl-Book.otf") format("opentype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Suisse Intl";
+  src: url("/landing/fonts/SuisseIntl-Medium.otf") format("opentype");
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Suisse Intl";
+  src: url("/landing/fonts/SuisseIntl-SemiBold.otf") format("opentype");
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Suisse Intl";
+  src: url("/landing/fonts/SuisseIntl-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: "Suisse Intl", Arial, sans-serif;
+}
+
+@utility type-title {
+  font-size: 48px;
+  line-height: 52px;
+  font-weight: 700;
+}
+
+@utility type-h1 {
+  font-size: 36px;
+  line-height: 40px;
+  font-weight: 600;
+}
+
+@utility type-h2 {
+  font-size: 24px;
+  line-height: normal;
+  font-weight: 500;
+}
+
+@utility type-text {
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+@utility type-caption {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+}

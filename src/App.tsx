@@ -7,6 +7,7 @@ import { useScreenContext } from "@/hooks/use-screen-context"
 import { LocalTransport } from "@/lib/local-transport"
 import { RealtimeTransport, type AiState } from "@/lib/realtime"
 import { api, errorMessage } from "@/lib/api"
+import { HasRehearsalsContext } from "@/lib/history-availability"
 import { formatDuration, type Bootstrap, type DefenseSession } from "@/lib/session"
 import type { InterviewerId } from "@/lib/interviewers"
 import type { Brief, BriefImage } from "@/lib/methodology"
@@ -36,18 +37,37 @@ function App() {
   const joinLock = useRef(false)
   const transport = useRef<RealtimeTransport | LocalTransport | null>(null)
   const boot = useRef<Promise<Bootstrap> | null>(null)
+  const configRevision = useRef(0)
   const media = useMediaSession()
   const screenContext = useScreenContext(view === "call" && !isEnding && aiState !== "disconnected" ? session?.id ?? null : null, media.screenStream)
   useEffect(() => { window.scrollTo(0, 0) }, [view])
 
-  const loadConfig = useCallback(async () => {
-    try { setConfig(await api.bootstrap()); setError("") } catch (cause) { setError(errorMessage(cause)) }
+  const loadConfig = useCallback(async (reportError = true, pending?: Promise<Bootstrap>) => {
+    const revision = ++configRevision.current
+    try {
+      const next = await (pending ?? api.bootstrap())
+      if (revision !== configRevision.current) return
+      setConfig(next)
+      if (reportError) setError("")
+    } catch (cause) {
+      if (reportError && revision === configRevision.current) setError(errorMessage(cause))
+    }
   }, [])
   useEffect(() => {
-    let cancelled = false
     boot.current ??= api.bootstrap()
-    void boot.current.then(value => { if (!cancelled) setConfig(value) }).catch(cause => { if (!cancelled) setError(errorMessage(cause)) })
-    return () => { cancelled = true }
+    void loadConfig(true, boot.current)
+    return () => { configRevision.current++ }
+  }, [loadConfig])
+  useEffect(() => {
+    const refreshOnReturn = () => {
+      if (document.visibilityState === "visible") void loadConfig(false)
+    }
+    document.addEventListener("visibilitychange", refreshOnReturn)
+    return () => document.removeEventListener("visibilitychange", refreshOnReturn)
+  }, [loadConfig])
+  const updateHasRehearsals = useCallback((hasRehearsals: boolean) => {
+    configRevision.current++
+    setConfig(previous => previous && { ...previous, hasRehearsals })
   }, [])
   useEffect(() => () => { operation.current++; transport.current?.disconnect(); media.stopAll() }, [media.stopAll])
 
@@ -83,13 +103,17 @@ function App() {
       if (resume && session) await api.interrupt(session.id)
       const connected = await next.connect(media.microphoneStream, resume ? session?.id : undefined, resume ? undefined : brief?.id)
       if (current !== operation.current) { next.disconnect(); void api.interrupt(connected.id).catch(() => undefined); return }
+      updateHasRehearsals(true)
       setSession(connected); setNow(Date.now()); setView("call")
     } catch (cause) {
-      if (current === operation.current) { setError(errorMessage(cause)); setAiState("disconnected") }
+      if (current === operation.current) {
+        setError(errorMessage(cause)); setAiState("disconnected")
+        void loadConfig(false)
+      }
     } finally {
       if (current === operation.current) { setIsJoining(false); joinLock.current = false }
     }
-  }, [media.microphoneStream, media.microphoneStatus, media.screenStatus, session, brief, config?.provider])
+  }, [media.microphoneStream, media.microphoneStatus, media.screenStatus, session, brief, config?.provider, loadConfig, updateHasRehearsals])
 
   useEffect(() => {
     if (view !== "call" || !media.microphoneStream) return
@@ -228,18 +252,24 @@ function App() {
   }
   const duration = session ? formatDuration(((session.endedAt ?? now) - session.createdAt) / 1000) : "00:00"
   return (
-    <>
-      <a href="#main-content" className="opacity-0 focus:opacity-100 fixed left-4 top-4 z-50 -translate-y-24 rounded-lg bg-zinc-950 px-4 py-2 text-sm text-white focus:translate-y-0">Перейти к содержанию</a>
+    <HasRehearsalsContext.Provider value={config?.hasRehearsals ?? false}>
+      <a href="#main-content" className="opacity-0 focus:opacity-100 fixed left-4 top-4 z-50 -translate-y-24 rounded-lg bg-zinc-950 px-4 py-2 type-caption text-white focus:translate-y-0">Перейти к содержанию</a>
       <Suspense fallback={<main id="main-content"><ScreenLoader /></main>}>
       <AnimatePresence mode="wait" initial={false}>
         {view === "landing" && <LandingPage key="landing" onStart={openPreflight} />}
         {view === "preflight" && <PreflightPage key="preflight" microphoneStatus={media.microphoneStatus} screenStatus={media.screenStatus} microphoneError={media.microphoneError} screenError={media.screenError} joinError={error} isJoining={isJoining} screenStream={media.screenStream} onRequestMicrophone={media.requestMicrophone} onRequestScreen={media.requestScreen} onBack={goHome} onJoin={() => { void connect() }} config={config} onRefreshConfig={loadConfig} briefText={briefText} briefImages={briefImages} onBriefImages={setBriefImages} brief={brief} onBriefText={setBriefText} onPreparedBrief={setBrief} />}
         {view === "call" && <CallPage speaker={speaker} key="call" duration={duration} aiState={aiState} microphoneEnabled={media.microphoneEnabled} screenStatus={media.screenStatus} screenStream={media.screenStream} onToggleMicrophone={media.microphoneStatus === "ready" ? media.toggleMicrophone : () => { void media.requestMicrophone() }} onRequestScreen={media.requestScreen} onStopScreen={media.stopScreen} onEnd={() => { void endCall(true) }} error={error || media.microphoneError || screenContext.error || media.screenError} audioBlocked={audioBlocked} onPlayAudio={() => { void transport.current?.playAudio() }} onReconnect={() => { void connect(true) }} isJoining={isJoining} isEnding={isEnding} screenSent={screenContext.sent} stage={session?.stage ?? "intro"} />}
-        {view === "feedback" && session && <FeedbackPage key="feedback" session={session} error={error} onRetry={retryFeedback} onRepeat={openPreflight} onHome={goHome} onBack={goHistory} onDelete={async () => { try { await api.delete(session.id); goHome() } catch (cause) { setError(errorMessage(cause)) } }} />}
+        {view === "feedback" && session && <FeedbackPage key="feedback" session={session} error={error} onRetry={retryFeedback} onRepeat={openPreflight} onHome={goHome} onBack={goHistory} onDelete={async () => {
+          try {
+            const { hasRehearsals } = await api.delete(session.id)
+            updateHasRehearsals(hasRehearsals)
+            goHome()
+          } catch (cause) { setError(errorMessage(cause)) }
+        }} />}
         {view === "history" && <HistoryPage key="history" onOpen={id => { void openSession(id) }} onHome={goHome} onStart={openPreflight} error={error} />}
       </AnimatePresence>
       </Suspense>
-    </>
+    </HasRehearsalsContext.Provider>
   )
 }
 export default App

@@ -2,18 +2,20 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { createPortal } from "react-dom"
 import { useInView, useReducedMotion } from "motion/react"
 
-import { LandingStartButton } from "@/components/landing-start-button"
+import { Button } from "@/components/ui/button"
 import { LandingSpeakerRing } from "@/components/landing-speaker-ring"
-import { LandingWordmark } from "@/components/landing-wordmark"
+import { WorkspaceHeader } from "@/components/workspace-header"
+import { VoicePortrait } from "@/components/voice-portrait"
+import { interviewerPortraits, type InterviewerPortrait } from "@/lib/interviewers"
 import { LidDragInput } from "@/lib/lid-drag-input"
 import type { createLidShell } from "@/lib/lid-shell"
 import { isSafari } from "@/lib/safari"
 
 const team = [
-  { portrait: "cpo", label: "CPO" },
-  { portrait: "design-lead", label: "Дизайн-лид" },
-  { portrait: "product-manager", label: "Продакт-менеджер" },
-  { portrait: "analyst", label: "Аналитик" },
+  { portrait: interviewerPortraits.cpo, label: "CPO" },
+  { portrait: interviewerPortraits.design_lead, label: "Дизайн-лид" },
+  { portrait: interviewerPortraits.product_manager, label: "Продакт-менеджер" },
+  { portrait: interviewerPortraits.systems_analyst, label: "Аналитик" },
 ]
 
 const openingDistance = 520
@@ -32,9 +34,9 @@ function LandingTeamGrid({ open, shellReady }: { open: boolean, shellReady: bool
     return () => ringHost.remove()
   }, [ringHost])
 
-  const [speaker, setSpeaker] = useState("design-lead")
+  const [speaker, setSpeaker] = useState<InterviewerPortrait>("design-lead")
   const [fadingOut, setFadingOut] = useState(false)
-  const remaining = useRef(team.map(({ portrait }) => portrait).filter(role => role !== "design-lead"))
+  const remaining = useRef<InterviewerPortrait[]>(team.map(({ portrait }) => portrait).filter(role => role !== "design-lead"))
 
   useEffect(() => {
     if (!inView || fadingOut || !(open || reducedMotion || gridRef.current?.closest("[data-static-lid]"))) return
@@ -56,13 +58,13 @@ function LandingTeamGrid({ open, shellReady }: { open: boolean, shellReady: bool
   return <div className="landing-team-grid" ref={gridRef} style={{ "--speaker-fade": `${speakerFadeMs}ms` } as CSSProperties}>
     {team.map(({ portrait, label }) => <figure key={portrait}>
       <div className="landing-portrait-focus">
-        <div className={`landing-portrait landing-portrait--${portrait}`} ref={portrait === speaker ? placeRing : undefined}>
+        <div className="landing-portrait" ref={portrait === speaker ? placeRing : undefined}>
           <span className="landing-portrait-crop">
-            <img src={`${import.meta.env.BASE_URL}landing/${portrait}.webp`} alt="" width={768} height={768} />
+            <VoicePortrait portrait={portrait} />
           </span>
         </div>
       </div>
-      <figcaption>{label}</figcaption>
+      <figcaption className="type-text max-[700px]:type-caption">{label}</figcaption>
     </figure>)}
     {createPortal(<LandingSpeakerRing
       speaker={speaker}
@@ -266,10 +268,10 @@ export function LandingOpening({ onStart }: { onStart: () => void }) {
   return <div className="landing-opening-track" style={{ "--lid-travel": `${openingDistance}px` } as CSSProperties}>
     <div className="landing-opening-stage" ref={stageRef}>
       <div className="landing-opening-copy">
-        <header className="landing-brand"><LandingWordmark /></header>
+        <WorkspaceHeader current="landing" />
         <section className="landing-intro" aria-labelledby="landing-title">
-          <h1 id="landing-title">Покажи макеты AI-команде<br /> и отрепетируй выступление</h1>
-          <LandingStartButton onStart={onStart} />
+          <h1 id="landing-title" className="type-title max-[700px]:type-h1">Покажи макеты AI-команде<br /> и отрепетируй выступление</h1>
+          <Button type="button" size="large" className="landing-start" onClick={onStart}>Начать репетицию</Button>
         </section>
       </div>
       <section

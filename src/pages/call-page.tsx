@@ -1,4 +1,4 @@
-import { Clock3, Loader2, Mic, MicOff, MonitorUp, MonitorOff, PhoneOff, ShieldCheck, Volume2, RefreshCcw } from "lucide-react"
+import { IconClockHour3, IconLoader2, IconMicrophone, IconMicrophoneOff, IconScreenShare, IconScreenShareOff, IconPhoneOff, IconShieldCheck, IconVolume, IconRefresh } from "@tabler/icons-react"
 import { motion } from "motion/react"
 import { VoiceAvatar } from "@/components/voice-avatar"
 import { Button } from "@/components/ui/button"
@@ -56,8 +56,8 @@ export function CallPage({
     >
       <WorkspaceHeader current="studio" openInNewTab>
         <div className="flex items-center gap-2 sm:gap-3">
-          <span className="flex items-center gap-1.5 text-sm text-muted-foreground"><ShieldCheck size={15} /> Без видеозаписи</span>
-          <span className="flex min-w-[62px] items-center gap-1.5 text-sm tabular-nums text-current/75"><Clock3 className="size-3.5" /> {duration}</span>
+          <span className="flex items-center gap-1.5 type-caption text-muted-foreground"><IconShieldCheck size={15} /> Без видеозаписи</span>
+          <span className="flex min-w-[62px] items-center gap-1.5 type-caption tabular-nums text-current/75"><IconClockHour3 className="size-3.5" /> {duration}</span>
         </div>
       </WorkspaceHeader>
 
@@ -76,8 +76,8 @@ export function CallPage({
             ))}
           </div>
           <div className="call-info">
-            {(isEnding || stage !== "presentation") && <p className="mt-2 text-sm font-medium uppercase tracking-wider text-current/75" aria-live="polite">{stageLabels[isEnding ? "closing" : stage]}</p>}
-            <div className="mt-2 flex h-7 items-center gap-2 text-sm text-current/75" aria-live="polite">
+            {(isEnding || stage !== "presentation") && <p className="mt-2 type-caption uppercase text-current/75" aria-live="polite">{stageLabels[isEnding ? "closing" : stage]}</p>}
+            <div className="mt-2 flex h-7 items-center gap-2 type-caption text-current/75" aria-live="polite">
               {audioBlocked ? <span>Звук на паузе</span> : aiState === "speaking" ? (
                 <><span className="voice-bars" aria-hidden="true"><i /><i /><i /><i /></span><span>{interviewerNames[speaker]} · {isEnding || stage === "closing" ? "Прощаюсь с тобой" : stage === "intro" ? "Приветствую тебя" : stage === "questions" ? "Задаю вопрос" : "Говорю"}</span></>
               ) : aiState === "listening" ? (
@@ -86,11 +86,11 @@ export function CallPage({
                 <><span className={cn("size-2 rounded-full", aiState === "disconnected" ? "bg-white" : "bg-neutral-400")} /><span>{aiState === "connecting" ? "Подключаемся к интервьюеру" : aiState === "thinking" ? (stage === "intro" ? "Готовлю приветствие" : "Обдумываю ответ") : "Соединение прервано"}</span></>
               )}
             </div>
-            {!isEnding && aiState !== "disconnected" && stage === "presentation" && <p className="mt-5 max-w-sm text-base leading-(--copy-leading) text-current/75">Расскажи о работе. Когда закончишь показ, скажи Денису, что готов к вопросам.</p>}
-            {!isEnding && aiState !== "disconnected" && stage === "wrap_up" && <p className="mt-4 max-w-sm text-base leading-(--copy-leading) text-current/75">Можно дополнить ответ или сказать, что добавлять нечего. Затем подготовим разбор.</p>}
-            {audioBlocked && <Button onClick={onPlayAudio} className="mt-5"><Volume2 /> Включить звук интервьюера</Button>}
-            {(aiState === "disconnected" || error) && <div className="mt-5 max-w-md space-y-3"><p role="alert" className="text-base leading-(--copy-leading) text-white/85">{error || "Связь с интервьюером потеряна. Уже полученные реплики сохранены."}</p><Button variant="primary" onClick={onReconnect} disabled={isJoining || isEnding}>{isJoining ? <Loader2 className="animate-spin" /> : <RefreshCcw />} Подключиться снова</Button></div>}
-            {isEnding && <p role="status" className="mt-5 flex items-center gap-2 text-sm"><Loader2 className="size-4 animate-spin" /> Разбор откроется после прощания.</p>}
+            {!isEnding && aiState !== "disconnected" && stage === "presentation" && <p className="mt-5 max-w-sm type-text text-current/75">Расскажи о работе. Когда закончишь показ, скажи ИИ-агенту, что готов к вопросам.</p>}
+            {!isEnding && aiState !== "disconnected" && stage === "wrap_up" && <p className="mt-4 max-w-sm type-text text-current/75">Можно дополнить ответ или сказать, что добавлять нечего. Затем подготовим разбор.</p>}
+            {audioBlocked && <Button onClick={onPlayAudio} className="mt-5"><IconVolume /> Включить звук интервьюера</Button>}
+            {(aiState === "disconnected" || error) && <div className="mt-5 max-w-md space-y-3"><p role="alert" className="type-text text-white/85">{error || "Связь с интервьюером потеряна. Уже полученные реплики сохранены."}</p><Button variant="primary" onClick={onReconnect} disabled={isJoining || isEnding}>{isJoining ? <IconLoader2 className="motion-safe:animate-spin" /> : <IconRefresh />} Подключиться снова</Button></div>}
+            {isEnding && <p role="status" className="mt-5 flex items-center gap-2 type-caption"><IconLoader2 className="size-4 motion-safe:animate-spin" /> Разбор откроется после прощания.</p>}
           </div>
 
         </section>
@@ -99,15 +99,15 @@ export function CallPage({
       <div className="call-dock" role="group" aria-label="Управление звонком">
         <Button variant="secondary" aria-pressed={microphoneEnabled} disabled={isEnding}
           title={microphoneEnabled ? "Выключить микрофон" : "Включить микрофон"}
-          leadingIcon={microphoneEnabled ? Mic : MicOff} onClick={onToggleMicrophone}>
+          leadingIcon={microphoneEnabled ? IconMicrophone : IconMicrophoneOff} onClick={onToggleMicrophone}>
           Микрофон
         </Button>
         <Button variant="secondary" aria-pressed={screenIsLive} disabled={isEnding || screenStatus === "requesting"}
-          leadingIcon={screenIsLive ? MonitorUp : MonitorOff} onClick={screenIsLive ? onStopScreen : onRequestScreen}
+          leadingIcon={screenIsLive ? IconScreenShare : IconScreenShareOff} onClick={screenIsLive ? onStopScreen : onRequestScreen}
           title={screenIsLive ? screenSent ? "Кадр экрана получен · Остановить показ" : "Остановить показ" : "Показать экран"}>
           Экран
         </Button>
-        <Button variant="destructive" leadingIcon={PhoneOff} onClick={onEnd} disabled={isEnding}>
+        <Button variant="destructive" leadingIcon={IconPhoneOff} onClick={onEnd} disabled={isEnding}>
           Завершить
         </Button>
       </div>

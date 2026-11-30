@@ -15,7 +15,6 @@ import type { IconComponent } from "@/lib/icon-context";
 import { ConfirmationMark } from "@/components/confirmation-mark";
 import { KeyCaps } from "@/lib/key-cap";
 import { cn } from "@/lib/utils";
-import { fontWeights } from "@/lib/font-weight";
 import { usePopupShape } from "@/lib/shape-context";
 import { useSize } from "@/lib/size-context";
 import {
@@ -246,8 +245,7 @@ const MenuItem = forwardRef<HTMLDivElement, MenuItemProps>(
             ascenders and descenders aren't shaved. */}
         <span className={cn("inline-grid min-w-0 flex-1", sizeClasses.text)}>
           <span
-            className="col-start-1 row-start-1 invisible truncate pt-[0.25em] -mt-[0.25em] pb-[0.25em] -mb-[0.25em] [text-box:trim-both_cap_alphabetic]"
-            style={{ fontWeight: fontWeights.semibold }}
+            className="col-start-1 row-start-1 invisible truncate font-medium pt-[0.25em] -mt-[0.25em] pb-[0.25em] -mb-[0.25em] [text-box:trim-both_cap_alphabetic]"
             aria-hidden="true"
           >
             {label}
@@ -255,6 +253,7 @@ const MenuItem = forwardRef<HTMLDivElement, MenuItemProps>(
           <span
             className={cn(
               "col-start-1 row-start-1 truncate pt-[0.25em] -mt-[0.25em] pb-[0.25em] -mb-[0.25em] transition-colors duration-80 [text-box:trim-both_cap_alphabetic]",
+              checked && "font-medium",
               destructive
                 ? isActive
                   ? "text-destructive"
@@ -263,11 +262,6 @@ const MenuItem = forwardRef<HTMLDivElement, MenuItemProps>(
                   ? "text-foreground"
                   : "text-muted-foreground"
             )}
-            style={{
-              fontWeight: checked
-                ? fontWeights.semibold
-                : fontWeights.normal,
-            }}
           >
             {label}
           </span>

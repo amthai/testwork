@@ -1,5 +1,6 @@
 import { test, type TestContext } from "node:test"
 import assert from "node:assert/strict"
+import { randomUUID } from "node:crypto"
 import { setImmediate as nextTick } from "node:timers/promises"
 import { ExpertSpeech } from "../server/expert-speech.js"
 import { buildApp } from "../server/app.js"
@@ -9,7 +10,7 @@ import { AppError, providerError } from "../server/errors.js"
 import type { Provider, ControlConnection } from "../server/provider.js"
 import type { DefenseSession, Feedback } from "../src/lib/session.js"
 import { brief, briefText } from "./fixtures.js"
-import type { BriefAnalysis, BriefImage } from "../src/lib/methodology.js"
+import { MAX_BRIEF_UPLOAD_BYTES, type BriefAnalysis, type BriefImage } from "../src/lib/methodology.js"
 import { SERVICE_UNAVAILABLE } from "../src/lib/service-errors.js"
 
 const sdp = "v=0\r\no=controlled-test 0 0 IN IP4 127.0.0.1\r\n"
@@ -83,6 +84,21 @@ test("bootstrap does not disclose credentials and sets an HttpOnly owner cookie"
   assert.equal(bootstrap.statusCode, 200)
   assert.match(String(bootstrap.headers["set-cookie"]), /HttpOnly/)
   assert.equal(bootstrap.body.includes("test-only-not-a-credential"), false)
+})
+test("rehearsal availability follows the device's saved sessions through the last deletion", async t => {
+  const { app, bootstrap, create, headers } = await setup(t)
+  assert.equal(bootstrap.json().hasRehearsals, false)
+
+  const first = (await create()).json().session as DefenseSession
+  assert.equal((await app.inject({ url: "/api/bootstrap", headers })).json().hasRehearsals, true)
+  assert.equal((await app.inject("/api/bootstrap")).json().hasRehearsals, false)
+
+  await app.inject({ method: "POST", url: `/api/sessions/${first.id}/interrupt`, headers })
+  const second = (await create()).json().session as DefenseSession
+  const remove = (id: string) => app.inject({ method: "DELETE", url: `/api/sessions/${id}`, headers })
+  assert.deepEqual((await remove(first.id)).json(), { ok: true, hasRehearsals: true })
+  assert.deepEqual((await remove(second.id)).json(), { ok: true, hasRehearsals: false })
+  assert.equal((await app.inject({ url: "/api/bootstrap", headers })).json().hasRehearsals, false)
 })
 test("access code protects paid session creation", async t => {
   const { app, headers, create, provider } = await setup(t, { PROOF_ACCESS_CODE: "test-access-only" })
@@ -372,12 +388,12 @@ test("photo-only brief reaches the provider and persists text context, not raw f
 test("invalid photo content, duplicate IDs, oversized payloads and excess photos never call AI", async t => {
   const { app, headers, provider } = await setup(t)
   const bad = [
-    [assignmentImage, assignmentImage], Array(4).fill(assignmentImage),
+    [assignmentImage, assignmentImage], Array.from({ length: 11 }, () => ({ ...assignmentImage, id: randomUUID() })),
     [{ ...assignmentImage, dataUrl: image }], [{ ...assignmentImage, dataUrl: "data:image/jpeg;base64," + "A".repeat(1_200_000) }],
     [{ ...assignmentImage, dataUrl: "https://example.com/image.jpg" }],
   ]
   for (const images of bad) assert.equal((await app.inject({ method: "POST", url: "/api/briefs", headers, payload: { text: briefText, images } })).statusCode, 400)
-  const large = await app.inject({ method: "POST", url: "/api/briefs", headers, payload: { text: "a".repeat(3_700_001) } })
+  const large = await app.inject({ method: "POST", url: "/api/briefs", headers, payload: { text: "a".repeat(MAX_BRIEF_UPLOAD_BYTES + 1) } })
   assert.equal(large.statusCode, 413); assert.match(large.json().error as string, /Файлы слишком большие/)
   assert.equal(provider.analyses + provider.reads, 0)
 })
@@ -391,10 +407,14 @@ test("photo analysis still requires authorization and CSRF headers", async t => 
 test("large bounded photo batches work while the larger body limit stays scoped to briefs", async t => {
   const { app, headers, provider } = await setup(t)
   const header = Buffer.from(assignmentImage.dataUrl.split(",")[1], "base64")
-  const dataUrl = "data:image/jpeg;base64," + Buffer.concat([header.subarray(0, -2), Buffer.alloc(400_000), header.subarray(-2)]).toString("base64")
-  const images = [3, 4, 5].map(n => ({ ...assignmentImage, id: `00000000-0000-4000-8000-00000000000${n}`, dataUrl }))
-  const response = await app.inject({ method: "POST", url: "/api/briefs", headers, payload: { images } })
-  assert.equal(response.statusCode, 200); assert.equal(provider.briefImages.length, 3)
+  const jpeg = Buffer.concat([header.subarray(0, -2), Buffer.alloc(899_982 - header.length), header.subarray(-2)])
+  const dataUrl = "data:image/jpeg;base64," + jpeg.toString("base64")
+  const images = Array.from({ length: 10 }, () => ({ ...assignmentImage, id: randomUUID(), dataUrl }))
+  const response = await app.inject({ method: "POST", url: "/api/briefs", headers, payload: { text: "я".repeat(16_000), images } })
+  assert.equal(response.statusCode, 200)
+  assert.deepEqual(provider.briefImages.map(({ id }) => id), images.map(({ id }) => id))
+  assert.equal(response.json().analysis.imageSources.length, 10)
+  assert.equal(response.body.includes("base64"), false)
   assert.equal((await app.inject({ method: "POST", url: "/api/sessions", headers, payload: { images } })).statusCode, 413)
   assert.equal(provider.calls, 0)
 })

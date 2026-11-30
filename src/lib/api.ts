@@ -28,7 +28,6 @@ export async function request(path: string, options: { method?: string; body?: u
 }
 export const api = {
   prepareBrief: async (text: string, images: BriefImage[] = []) => briefSchema.parse(await request("/briefs", { method: "POST", body: { text, images } })),
-  deleteBrief: () => request("/briefs", { method: "DELETE" }),
   bootstrap: async () => bootstrapSchema.parse(await request("/bootstrap")),
   access: (code: string) => request("/access", { method: "POST", body: { code } }),
   sessions: async () => z.object({ sessions: z.array(sessionSchema) }).parse(await request("/sessions")).sessions,
@@ -41,6 +40,6 @@ export const api = {
   interrupt: (id: string) => request(`/sessions/${id}/interrupt`, { method: "POST" }),
   finish: async (id: string, farewell = false) => sessionSchema.parse(await request(`/sessions/${id}/finish`, { method: "POST", body: { farewell } })),
   feedback: async (id: string) => sessionSchema.parse(await request(`/sessions/${id}/feedback`, { method: "POST" })),
-  delete: (id: string) => request(`/sessions/${id}`, { method: "DELETE" }),
+  delete: async (id: string) => z.object({ hasRehearsals: z.boolean() }).parse(await request(`/sessions/${id}`, { method: "DELETE" })),
 }
 export const errorMessage = (error: unknown) => error instanceof Error ? publicServiceMessage(error.message, error instanceof ApiError ? error.code : undefined) : "Не получилось выполнить действие. Попробуй снова."

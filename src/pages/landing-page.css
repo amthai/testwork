@@ -1,117 +1,32 @@
-@font-face {
-  font-family: "Suisse Intl";
-  src: url("/landing/fonts/SuisseIntl-Book.otf") format("opentype");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Suisse Intl";
-  src: url("/landing/fonts/SuisseIntl-Medium.otf") format("opentype");
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Suisse Intl";
-  src: url("/landing/fonts/SuisseIntl-SemiBold.otf") format("opentype");
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Suisse Intl";
-  src: url("/landing/fonts/SuisseIntl-Bold.otf") format("opentype");
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Rozovii Chulok";
-  src: url("/landing/fonts/RozoviiChulok.ttf") format("truetype");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-
-html:has(.landing-page), body:has(.landing-page) {
-  background-color: #000;
-  color-scheme: dark;
-}
 .landing-page {
   --landing-muted: #858585;
   --landing-gutter: clamp(20px, 5vw, 64px);
-  background: #000;
-  color: #fff;
+  background: var(--background);
+  color: var(--foreground);
   min-height: 100svh;
-  font-family: "Suisse Intl", Arial, sans-serif;
-  letter-spacing: 0;
 }
 .landing-column {
   width: min(960px, calc(100% - 2 * var(--landing-gutter)));
   margin-inline: auto;
 }
-.landing-brand { padding-top: 50px; }
-.landing-wordmark {
-  width: 182px;
-  height: 38px;
-  margin-inline: auto;
-  position: relative;
-}
-.landing-wordmark > img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.landing-wordmark canvas { position: absolute; inset: 0; background: #000; }
-.landing-wordmark[data-show-material]:not(:has(canvas))::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: url("/landing/wordmark-metal-still.webp") center / contain no-repeat;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .landing-wordmark[data-show-material]:not(:has(canvas))::after {
-    background-image: url("/landing/wordmark-metal.webp");
-  }
+.landing-brand .header-inner { min-height: 0; padding-top: 35px; grid-template-rows: minmax(39px, auto); align-items: end; }
+.landing-brand .workspace-logo { min-height: 38px; }
+@media (max-width: 600px), (pointer: coarse) {
+  .landing-brand .header-inner { grid-template-rows: minmax(44px, auto); }
 }
 
 .landing-intro {
   margin: 150px var(--landing-gutter) 0;
   text-align: center;
 }
-.landing-intro h1 {
-  font-size: 48px;
-  line-height: 52px;
-  font-weight: 700;
-}
 .landing-page .landing-start {
-  --light-at: 50.21% 18.75%;
-  --light-size: 71.48% 92.5%;
-  display: inline-grid;
-  place-items: center;
   vertical-align: top;
-  position: relative;
-  cursor: pointer;
-  user-select: none;
   width: 269px;
-  height: 64px;
   max-width: 100%;
   margin-top: 50px;
   padding: 0 12px;
-  white-space: nowrap;
-  border: 0;
-  border-radius: 160px;
-  background:
-    url("/landing/start-button-rim.svg") center / 100% 100% no-repeat,
-    radial-gradient(ellipse var(--light-size) at var(--light-at), #2b8bfe, #469afe 12.5%, #60a8fe 25%, #95c5ff 50%, #cae2ff 75%, white) white;
-  color: #000;
-  font: 500 24px/28px "Suisse Intl", Arial, sans-serif;
-}
-@media (any-hover: hover) and (prefers-reduced-motion: no-preference) {
-  .landing-page .landing-start {
-    --light-size: var(--glass-size, 71.48% 92.5%);
-    --light-at: calc(var(--glass-x, 50.21) * 1%) calc(var(--glass-y, 18.75) * 1%);
-  }
 }
 .landing-start:focus-visible { z-index: 2; outline: 3px solid #95c5ff; outline-offset: 6px; }
-.landing-start:active { transform: translateY(1px); }
 
 .landing-team-spill, .landing-team-shell { display: none; }
 .landing-team-scene { --lid-radius: 38px; --lid-ratio: 960 / 628; margin-top: 96px; }
@@ -122,7 +37,7 @@ html:has(.landing-page), body:has(.landing-page) {
   aspect-ratio: var(--lid-ratio);
   border: 2px solid rgb(255 255 255 / 20%);
   border-radius: var(--lid-radius);
-  background: radial-gradient(ellipse 65.84% 65.85% at 50% 86.07%, #222, #111 50%, #090909 75%, #000) border-box;
+  background: var(--team-panel) border-box;
 }
 .landing-team-grid {
   --portrait-width: 18.83cqw;
@@ -149,7 +64,17 @@ html:has(.landing-page), body:has(.landing-page) {
     }
     .landing-opening-copy {
       grid-area: 1 / 1;
-      padding-bottom: calc(var(--lid-offset) + clamp(96px, 13svh, 128px));
+    }
+    @media (width > 700px) {
+      .landing-opening-copy {
+        display: grid;
+        grid-template-rows: auto 1fr;
+      }
+      .landing-intro {
+        align-self: center;
+        /* Preserve the total vertical space reserved for the sticky scene. */
+        margin-block: calc((150px + var(--lid-offset) + clamp(96px, 13svh, 128px)) / 2);
+      }
     }
     .landing-team-scene {
       position: relative;
@@ -295,25 +220,14 @@ html:has(.landing-page), body:has(.landing-page) {
 @media (prefers-reduced-motion: reduce) {
   .landing-speaker-arcs { display: none; }
 }
-.landing-portrait img { position: absolute; max-width: none; height: auto; }
-.landing-portrait--cpo img { width: 121.1111%; inset: -10.5556% auto auto -10.5556%; }
-.landing-portrait--design-lead img { width: 105.5556%; inset: -2.7778% auto auto -2.7778%; }
-.landing-portrait--product-manager img { width: 142.2222%; inset: -10.5556% auto auto -21.1111%; }
-.landing-portrait--analyst img { width: 108.8889%; inset: -4.4444% auto auto -4.4444%; }
 .landing-team figcaption {
   margin-top: 12px;
   color: rgb(255 255 255 / 50%);
-  font-size: 16px;
-  line-height: 19px;
-  font-weight: 500;
 }
 .landing-benefits { margin-top: 200px; }
 .landing-benefits h2 {
   max-width: 748px;
   color: var(--landing-muted);
-  font-size: 36px;
-  line-height: 40px;
-  font-weight: 600;
 }
 .landing-benefits h2 span { color: #fff; }
 .landing-benefits ul { display: flex; gap: 48px; margin-top: 50px; }
@@ -322,9 +236,6 @@ html:has(.landing-page), body:has(.landing-page) {
   gap: 16px;
   align-items: center;
   color: var(--landing-muted);
-  font-weight: 500;
-  font-size: 16px;
-  line-height: 20px;
 }
 .landing-benefit-icon {
   box-sizing: border-box;
@@ -335,61 +246,22 @@ html:has(.landing-page), body:has(.landing-page) {
   border-radius: 16px;
   background: #141414;
 }
-.landing-script {
+.landing-quote {
   width: min(1033px, calc(100% - 2 * var(--landing-gutter)));
   margin: 200px auto 0;
-  color: white;
-  opacity: .2;
+  color: rgb(255 255 255 / 20%);
   text-align: center;
-  container-type: inline-size;
 }
-.landing-script-content {
-  display: block;
-  white-space: nowrap;
-  /* The first line takes just over 4.15em in Rozovii Chulok. */
-  font: 400 min(clamp(64px, 15.625vw, 200px), 23cqw)/0.95 "Rozovii Chulok", cursive;
-}
-.landing-pen-anchor { display: none; }
+.landing-quote span { display: block; width: fit-content; margin-inline: auto; }
+
 @media screen and (prefers-reduced-motion: no-preference) {
-  .landing-script-text { color: transparent; }
-  .landing-pen-anchor {
-    display: inline-block;
-    position: relative;
-    width: 0;
-    height: 0;
-    vertical-align: baseline;
-  }
-  .landing-pen-anchor svg {
-    position: absolute;
-    top: -.8em;
-    left: 0;
-    overflow: visible;
-    pointer-events: none;
-  }
-  .landing-pen-stroke {
-    fill: none;
-    stroke: white;
-    stroke-width: 11;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    opacity: 0;
-  }
-  .landing-script[data-writing="true"] .landing-pen-stroke {
-    animation: landing-pen-draw linear forwards;
-  }
-  .landing-pen-fill { opacity: 0; }
-  .landing-script[data-writing="true"] .landing-pen-fill {
-    animation: landing-pen-fill 100ms linear forwards;
-  }
+  .landing-quote span { opacity: 0; }
+  .landing-quote[data-visible="true"] span { animation: landing-quote-reveal .8s ease-out both; }
+  .landing-quote[data-visible="true"] span + span { animation-delay: .35s; }
 }
-@keyframes landing-pen-draw {
-  from { opacity: 1; stroke-dashoffset: 1; }
-  to { opacity: 1; stroke-dashoffset: 0; }
-}
-@keyframes landing-pen-fill {
-  to { opacity: 1; }
+@keyframes landing-quote-reveal {
+  from { opacity: 0; clip-path: inset(0 100% 0 0); }
+  to { opacity: 1; clip-path: inset(0); }
 }
 .landing-footer {
   display: flex;
@@ -400,8 +272,6 @@ html:has(.landing-page), body:has(.landing-page) {
   margin: 200px auto 0;
   padding-bottom: 50px;
   color: var(--landing-muted);
-  font-size: 14px;
-  line-height: 18px;
 }
 .landing-footer p { max-width: 471px; color: #3e3e3e; }
 
@@ -422,9 +292,9 @@ html:has(.landing-page), body:has(.landing-page) {
   }
   .landing-opening-copy { display: contents; }
   .landing-brand, .landing-intro, .landing-team { pointer-events: auto; }
-  .landing-brand { grid-area: 1 / 1; align-self: start; padding-top: 32px; }
+  .landing-brand { grid-area: 1 / 1; align-self: start; }
+  .landing-brand .header-inner { padding-top: 32px; align-items: center; }
   .landing-intro { grid-area: 2 / 1; margin-top: 0; }
-  .landing-intro h1 { font-size: clamp(30px, 6vw, 42px); line-height: 1.08; }
   .landing-intro h1 br, .landing-desktop-break { display: none; }
   .landing-page .landing-start { margin-top: 36px; }
   .landing-team-scene { grid-area: 3 / 1; margin-top: 56px; }
@@ -437,14 +307,11 @@ html:has(.landing-page), body:has(.landing-page) {
   .landing-team .landing-portrait { width: var(--portrait-width); margin-inline: auto; }
   .landing-team figcaption {
     margin-top: clamp(4px, 1.25cqw, 9px);
-    font-size: clamp(12px, 3cqw, 16px);
-    line-height: 1.15;
     overflow-wrap: anywhere;
   }
   .landing-benefits { margin-top: var(--landing-section-gap); }
-  .landing-benefits h2 { font-size: clamp(26px, 5.5vw, 34px); line-height: 1.12; }
   .landing-benefits ul { flex-direction: column; margin-top: 32px; }
-  .landing-script { margin-top: var(--landing-section-gap); }
+  .landing-quote { margin-top: var(--landing-section-gap); }
   .landing-footer { flex-direction: column; margin-top: var(--landing-section-gap); }
 }
 @media (max-width: 700px) and (prefers-reduced-motion: no-preference) {

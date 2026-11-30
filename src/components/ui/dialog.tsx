@@ -11,13 +11,12 @@ import {
   type ReactElement,
 } from "react";
 import { Dialog as DialogPrimitive } from "radix-ui";
-import { fontWeights } from "@/lib/font-weight";
 import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { useIcons } from "@/lib/icon-context";
 import { spring, exitFallbackMs } from "@/lib/springs";
 import { useShape } from "@/lib/shape-context";
-import { useSize, useSizeVariant, typeClass } from "@/lib/size-context";
+import { useSize } from "@/lib/size-context";
 import { SurfaceProvider, useSurface } from "@/lib/surface-context";
 import { surfaceClasses } from "@/lib/surface-classes";
 import { Button } from "@/components/ui/button";
@@ -232,17 +231,14 @@ const DialogTitle = forwardRef<
   HTMLHeadingElement,
   ComponentPropsWithoutRef<typeof DialogPrimitive.Title>
 >(({ className, ...props }, ref) => {
-  // The title role of the type scale — see /docs/sizes.
-  const compact = useSizeVariant() === "compact";
   return (
     <DialogPrimitive.Title
       ref={ref}
       className={cn(
-        typeClass("title", compact ? "compact" : "default"),
+        "type-h2",
         "text-foreground",
         className
       )}
-      style={{ fontWeight: fontWeights.semibold }}
       {...props}
     />
   );
@@ -253,12 +249,11 @@ const DialogDescription = forwardRef<
   HTMLParagraphElement,
   ComponentPropsWithoutRef<typeof DialogPrimitive.Description>
 >(({ className, ...props }, ref) => {
-  const compact = useSizeVariant() === "compact";
   return (
     <DialogPrimitive.Description
       ref={ref}
       className={cn(
-        typeClass("body", compact ? "compact" : "default"),
+        "type-text",
         "text-muted-foreground",
         className
       )}

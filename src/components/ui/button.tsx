@@ -10,12 +10,13 @@ import {
 } from "react";
 import { Slot as RadixSlot } from "radix-ui";
 import { cva, type VariantProps } from "class-variance-authority";
-import type { IconComponent } from "@/lib/icon-context";
+import { useIcons, type IconComponent } from "@/lib/icon-context";
 import { cn } from "@/lib/utils";
 import { omit } from "@/lib/omit";
 import { useShape } from "@/lib/shape-context";
 import { useSizeVariant } from "@/lib/size-context";
 import { KeyCaps, ariaKeyShortcuts } from "@/lib/key-cap";
+import { ButtonGlassSurface } from "@/components/ui/button-glass-surface";
 
 const Slot = RadixSlot.Root;
 
@@ -37,14 +38,13 @@ const buttonVariants = cva(
         primary: "text-background",
         secondary: "text-foreground",
         tertiary: "text-foreground",
-        ghost: "text-muted-foreground hover:text-foreground",
-        destructive: "text-white",
+        ghost: "text-foreground",
+        destructive: "text-(--danger-text)",
       },
-      // The two-step size ladder shared by every control — see /docs/sizes.
-      // default = 36px control height, compact = 28px for dense surfaces.
       size: {
-        default: "h-9 px-4 text-[length:var(--fs-caption,14px)] leading-[var(--lh-caption,18px)] gap-1.5",
-        compact: "h-7 px-3 text-[length:var(--fs-caption-compact,14px)] leading-[var(--lh-caption-compact,18px)] gap-1",
+        default: "h-[39px] px-4 type-text gap-1.5",
+        large: "h-16 px-5 type-h2 gap-2",
+        compact: "h-7 px-3 type-caption gap-1",
         icon: "h-9 w-9 p-0 [&_svg]:h-4 [&_svg]:w-4",
         "icon-compact": "h-7 w-7 p-0 [&_svg]:h-3.5 [&_svg]:w-3.5",
       },
@@ -66,7 +66,7 @@ const buttonVariants = cva(
   }
 );
 
-type ButtonSizeCanonical = "default" | "compact" | "icon" | "icon-compact";
+type ButtonSizeCanonical = "default" | "large" | "compact" | "icon" | "icon-compact";
 
 /** Public size values: the canonical two-size scale plus the pre-sizes-system
  *  aliases, kept so existing call sites keep compiling. Aliases resolve onto
@@ -114,61 +114,6 @@ interface ButtonProps
    *  engaged while the menu is showing. */
   active?: boolean;
 }
-
-/* Press effect: the surface layer sits 1px inside the button and a
-   same-color box-shadow spread fills it back out to the full bounds.
-   Pressing collapses the spread, shrinking the surface by exactly 1px per
-   side at any width — a scale would warp (2% of a 400px button is 8px
-   sideways but under 1px vertically). Primary's fills are opaque
-   color-mix()es. Secondary's are see-through (--tint), so it takes on the
-   surface or tinted banner under it; its fill and spread ring still never
-   double up, since an outer shadow renders only outside the surface box. */
-const bgVariants: Record<string, string> = {
-  primary:
-    "[--btn-bg:var(--foreground)] group-hover:[--btn-bg:color-mix(in_oklab,var(--foreground)_90%,var(--background))] group-active:[--btn-bg:color-mix(in_oklab,var(--foreground)_80%,var(--background))] bg-[var(--btn-bg)] shadow-[0_0_0_1px_var(--btn-bg)] group-active:shadow-[0_0_0_0px_var(--btn-bg)]",
-  secondary:
-    "[--btn-bg:var(--tint)] group-hover:[--btn-bg:var(--tint-hover)] group-active:[--btn-bg:var(--tint)] bg-[var(--btn-bg)] shadow-[0_0_0_1px_var(--btn-bg)] group-active:shadow-[0_0_0_0px_var(--btn-bg)]",
-  // The border ring is an outer 1px shadow at rest that hands off to an
-  // inset 1px shadow when pressed, so the ring moves inward with the
-  // surface. The translucent fill only ever reaches the ring's inner edge
-  // (exactly the surface box), so it needs no spread of its own.
-  tertiary:
-    "bg-transparent shadow-[0_0_0_1px_var(--border),inset_0_0_0_0px_var(--border)] group-hover:bg-hover group-active:bg-active group-active:shadow-[0_0_0_0px_var(--border),inset_0_0_0_1px_var(--border)]",
-  // Translucent fill + same-color spread never double up: outer shadows
-  // render only outside the surface box.
-  ghost:
-    "bg-transparent shadow-[0_0_0_1px_transparent] group-hover:bg-hover group-hover:shadow-[0_0_0_1px_var(--hover)] group-active:bg-active group-active:shadow-[0_0_0_0px_var(--active)]",
-  destructive:
-    "[--btn-bg:var(--destructive)] group-hover:[--btn-bg:color-mix(in_srgb,var(--destructive)_94%,black)] group-active:[--btn-bg:color-mix(in_srgb,var(--destructive)_86%,black)] bg-[var(--btn-bg)] shadow-[0_0_0_1px_var(--btn-bg)] group-active:shadow-[0_0_0_0px_var(--btn-bg)]",
-};
-
-/* A loading button's fill: each variant above minus its group-hover: and
-   group-active: overrides, so it holds the rest colors while the pointer is
-   still over the button that was just clicked. */
-const loadingBgVariants: Record<string, string> = Object.fromEntries(
-  Object.entries(bgVariants).map(([variant, classes]) => [
-    variant,
-    classes
-      .split(" ")
-      .filter((c) => !c.startsWith("group-hover:") && !c.startsWith("group-active:"))
-      .join(" "),
-  ])
-);
-
-/* Forced-active (`active` prop): pressed colors at full size; the
-   geometric press-collapse still reacts on top. */
-const activeBgVariants: Record<string, string> = {
-  primary:
-    "[--btn-bg:color-mix(in_oklab,var(--foreground)_80%,var(--background))] bg-[var(--btn-bg)] shadow-[0_0_0_1px_var(--btn-bg)] group-active:shadow-[0_0_0_0px_var(--btn-bg)]",
-  secondary:
-    "[--btn-bg:var(--tint)] bg-[var(--btn-bg)] shadow-[0_0_0_1px_var(--btn-bg)] group-active:shadow-[0_0_0_0px_var(--btn-bg)]",
-  tertiary:
-    "bg-active shadow-[0_0_0_1px_var(--border),inset_0_0_0_0px_var(--border)] group-active:shadow-[0_0_0_0px_var(--border),inset_0_0_0_1px_var(--border)]",
-  ghost:
-    "bg-active shadow-[0_0_0_1px_var(--active)] group-active:shadow-[0_0_0_0px_var(--active)]",
-  destructive:
-    "[--btn-bg:color-mix(in_srgb,var(--destructive)_86%,black)] bg-[var(--btn-bg)] shadow-[0_0_0_1px_var(--btn-bg)] group-active:shadow-[0_0_0_0px_var(--btn-bg)]",
-};
 
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   (
@@ -232,6 +177,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       <KeyCaps aria-hidden keys={shortcut} tone={(variant ?? "primary") === "primary" ? "inverted" : "default"} />
     ) : null;
     const shape = useShape();
+    const SpinnerIcon = useIcons().loader;
     // The trigger of an open popup holds the pressed look: the pointer has
     // left it for the popup, so :hover and :active can't. A dialog is not
     // such a popup: it covers its trigger rather than hanging from it.
@@ -240,21 +186,11 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const held =
       active ||
       (!!haspopup && haspopup !== "dialog" && (expanded === true || expanded === "true"));
-    const bgClass = held
-      ? activeBgVariants[variant ?? "primary"]
-      : loading
-        ? loadingBgVariants[variant ?? "primary"]
-        : bgVariants[variant ?? "primary"];
+    const appearance = (variant ?? "primary") === "primary" ? "glass" : "graphite";
 
     const internals = (
       <>
-        <span
-          aria-hidden
-          className={cn(
-            "absolute inset-px rounded-[inherit] transition-[box-shadow,background-color] [transition-duration:180ms,80ms] [transition-timing-function:cubic-bezier(0.23,1,0.32,1),ease] group-active:[transition-duration:80ms,80ms]",
-            bgClass
-          )}
-        />
+        {appearance === "glass" ? <ButtonGlassSurface /> : <span aria-hidden data-slot="button-surface" />}
         <span className="relative inline-flex items-center justify-center gap-[inherit]">
           {loading ? (
             <>
@@ -268,30 +204,8 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
                 )}
                 {shortcutCaps}
               </span>
-              <span className="absolute inset-0 flex items-center justify-center">
-                {/* Two arcs on one eased lap per second: they stretch while
-                    turning fast and shrink back into 2 dots as they settle.
-                    The offset moves half the growth so both ends move. The
-                    dashes sit at 25% and 75% of the path so neither crosses
-                    its start: a dash split there gets 2 extra caps and draws
-                    1.5px too long. rotate(-90) puts the dots back at 3 and
-                    9 o'clock. The 0.01 dash (not 0) keeps Safari drawing
-                    the round caps as dots. */}
-                <svg width={iconSize} height={iconSize} viewBox="0 0 16 16" fill="none">
-                  <g className="origin-center [transform-box:fill-box] animate-[spinner-turn_1s_cubic-bezier(0.65,0,0.35,1)_infinite] motion-reduce:[animation-duration:2s]">
-                    <circle
-                      cx="8"
-                      cy="8"
-                      r="6.25"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      pathLength="100"
-                      transform="rotate(-90 8 8)"
-                      className="animate-[spinner-breathe_1s_cubic-bezier(0.65,0,0.35,1)_infinite] motion-reduce:[animation-duration:2s]"
-                    />
-                  </g>
-                </svg>
+              <span className="absolute inset-0 flex items-center justify-center" aria-hidden>
+                <SpinnerIcon size={iconSize} strokeWidth={1.5} className="motion-safe:animate-spin" />
               </span>
             </>
           ) : isIconOnly ? (
@@ -330,7 +244,9 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       <Comp
         ref={ref}
         data-slot="button"
-        data-variant={variant}
+        data-variant={variant ?? "primary"}
+        data-appearance={appearance}
+        data-pressed={held || undefined}
         className={cn(
           buttonVariants({
             variant,

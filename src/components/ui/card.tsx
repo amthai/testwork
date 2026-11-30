@@ -15,9 +15,8 @@ import {
 } from "react";
 
 import { cn } from "@/lib/utils";
-import { fontWeights } from "@/lib/font-weight";
 import { useShape } from "@/lib/shape-context";
-import { SizeProvider, useSize, typeClass, type SizeVariant } from "@/lib/size-context";
+import { SizeProvider, useSize, type SizeVariant } from "@/lib/size-context";
 import { useIcons, type IconComponent } from "@/lib/icon-context";
 import { useFluidHover, useRegisterFluidHoverItem } from "@/hooks/use-fluid-hover";
 import { FluidHoverHighlight } from "@/components/ui/fluid-hover-highlight";
@@ -554,8 +553,6 @@ CardHeader.displayName = "CardHeader";
 const CardTitle = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLSpanElement>>(
   ({ className, children, ...props }, ref) => {
     const { emphasized, orientation } = useContext(CardContext);
-    const sizeClasses = useSize();
-    const compact = sizeClasses.variant === "compact";
     // Inline rows trim the title to cap height so it centres tightly against
     // the media/actions; stacked cards keep the natural line box.
     const trim =
@@ -576,14 +573,13 @@ const CardTitle = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLSpanElement>>(
         data-slot="card-title"
         className={cn(
           "inline-grid grid-cols-[minmax(0,1fr)]",
-          typeClass("subtitle", compact ? "compact" : "default"),
+          "type-text",
           className
         )}
         {...props}
       >
         <span
-          className={cn("col-start-1 row-start-1 invisible min-w-0 overflow-x-clip text-ellipsis", trim)}
-          style={{ fontWeight: fontWeights.semibold }}
+          className={cn("col-start-1 row-start-1 invisible min-w-0 overflow-x-clip text-ellipsis font-semibold", trim)}
           aria-hidden="true"
         >
           {children}
@@ -591,13 +587,9 @@ const CardTitle = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLSpanElement>>(
         <span
           className={cn(
             "col-start-1 row-start-1 min-w-0 overflow-x-clip text-ellipsis text-foreground",
+            emphasized && "font-semibold",
             trim
           )}
-          style={{
-            fontWeight: emphasized
-              ? fontWeights.semibold
-              : fontWeights.normal,
-          }}
         >
           {children}
         </span>
@@ -614,15 +606,13 @@ const CardDescription = forwardRef<
   HTMLParagraphElement,
   HTMLAttributes<HTMLParagraphElement>
 >(({ className, ...props }, ref) => {
-  const sizeClasses = useSize();
-  const compact = sizeClasses.variant === "compact";
   return (
     <p
       ref={ref}
       data-slot="card-description"
       className={cn(
         "text-muted-foreground",
-        typeClass("subtitle", compact ? "compact" : "default"),
+        "type-text",
         className
       )}
       {...props}
@@ -828,17 +818,15 @@ CardImage.displayName = "CardImage";
 /** @deprecated No eyebrows: a card starts with its title. */
 const CardEyebrow = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLSpanElement>>(
   ({ className, ...props }, ref) => {
-    const compact = useSize().variant === "compact";
     return (
       <span
         ref={ref}
         data-slot="card-eyebrow"
         className={cn(
-          typeClass("caption", compact ? "compact" : "default"),
+          "type-caption",
           "text-muted-foreground",
           className
         )}
-        style={{ fontWeight: fontWeights.semibold }}
         {...props}
       />
     );
@@ -859,7 +847,6 @@ interface CardFeatureProps {
 
 function CardFeature({ icon: Icon, title, description }: CardFeatureProps) {
   const sizeClasses = useSize();
-  const compact = sizeClasses.variant === "compact";
   return (
     <div
       data-slot="card-feature"
@@ -873,22 +860,11 @@ function CardFeature({ icon: Icon, title, description }: CardFeatureProps) {
         />
       )}
       <div className="flex flex-col gap-0.5 min-w-0">
-        <span
-          className={cn(
-            "text-foreground [text-box:trim-both_cap_alphabetic]",
-            sizeClasses.text
-          )}
-          style={{ fontWeight: fontWeights.semibold }}
-        >
+        <span className="type-text text-foreground [text-box:trim-both_cap_alphabetic]">
           {title}
         </span>
         {description && (
-          <span
-            className={cn(
-              "text-muted-foreground",
-              typeClass("caption", compact ? "compact" : "default")
-            )}
-          >
+          <span className="type-caption text-muted-foreground">
             {description}
           </span>
         )}
@@ -965,7 +941,7 @@ function CardButton({
 
   const classes = cn(
     "group/action relative z-30 inline-flex items-center justify-center gap-1.5 h-7 px-2.5 cursor-pointer outline-none",
-    typeClass("caption", compact ? "compact" : "default"),
+    "type-caption",
     "transition-colors duration-80",
     "focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]",
     "disabled:opacity-50 disabled:pointer-events-none",
@@ -981,7 +957,6 @@ function CardButton({
         target={external ? "_blank" : undefined}
         rel={external ? "noopener noreferrer" : undefined}
         className={classes}
-        style={{ fontWeight: fontWeights.normal }}
       >
         {inner}
       </a>
@@ -994,7 +969,6 @@ function CardButton({
       onClick={onClick}
       disabled={disabled}
       className={classes}
-      style={{ fontWeight: fontWeights.normal }}
     >
       {inner}
     </button>

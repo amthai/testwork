@@ -1,4 +1,4 @@
-import { Frown, Smile } from "lucide-react"
+import { IconMoodSad, IconMoodSmile } from "@tabler/icons-react"
 import { assignmentQuotes, coverageLabels } from "@/lib/methodology"
 import type { DefenseSession } from "@/lib/session"
 import { Badge } from "@/components/ui/badge"
@@ -29,12 +29,12 @@ export function FeedbackDetails({ session }: { session: DefenseSession }) {
         <h3 className="report-item-title">{finding.title}</h3>
         <p className="report-copy mt-2 whitespace-pre-wrap">{finding.observation}</p>
         {assignmentQuotes(finding, session.brief).map((source, i) => <blockquote key={i} className="report-evidence">
-          <span className="text-sm">Из задания</span><p>«{source.quote}»</p>
+          <span className="type-caption">Из задания</span><p>«{source.quote}»</p>
         </blockquote>)}
         <div className="report-copy mt-5 space-y-4">
-          <div><h4 className="font-medium">Почему это важно</h4><p className="mt-1 text-muted-foreground">{finding.whyItMatters}</p></div>
-          {finding.fixInWork && <div><h4 className="font-medium">Что изменить в работе</h4><p className="mt-1 text-muted-foreground">{finding.fixInWork}</p></div>}
-          {finding.prepareForDefense && <div><h4 className="font-medium">Что подготовить к защите</h4><p className="mt-1 text-muted-foreground">{finding.prepareForDefense}</p></div>}
+          <div><h4 className="type-text">Почему это важно</h4><p className="mt-1 text-muted-foreground">{finding.whyItMatters}</p></div>
+          {finding.fixInWork && <div><h4 className="type-text">Что изменить в работе</h4><p className="mt-1 text-muted-foreground">{finding.fixInWork}</p></div>}
+          {finding.prepareForDefense && <div><h4 className="type-text">Что подготовить к защите</h4><p className="mt-1 text-muted-foreground">{finding.prepareForDefense}</p></div>}
         </div>
       </article>)}</div>
     </section>
@@ -44,11 +44,11 @@ export function FeedbackDetails({ session }: { session: DefenseSession }) {
       <div className="report-items">{details.rewrites.map((rewrite, i) => <article key={i} className="report-item">
         <div className="rewrite-pair">
           <div className="rewrite-panel rewrite-before">
-            <h3><Frown size={20} aria-hidden="true" />Как прозвучало</h3>
+            <h3><IconMoodSad size={20} aria-hidden="true" />Как прозвучало</h3>
             <blockquote className="report-copy mt-3">{rewrite.before}</blockquote>
           </div>
           <div className="rewrite-panel rewrite-after">
-            <h3><Smile size={20} aria-hidden="true" />Более ясная формулировка</h3>
+            <h3><IconMoodSmile size={20} aria-hidden="true" />Более ясная формулировка</h3>
             <p className="report-copy mt-3">{rewrite.after}</p>
           </div>
         </div>
