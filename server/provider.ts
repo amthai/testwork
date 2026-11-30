@@ -7,7 +7,7 @@ import { generatedFeedbackSchema, type DefenseSession, type Feedback } from "../
 import type { Config } from "./config.js"
 import { AppError, providerError } from "./errors.js"
 import type { Frame } from "./store.js"
-import { imageSourceSchema, generatedBriefAnalysisSchema, reportDetailsSchema, rewriteSchema, type BriefAnalysis, type BriefImage } from "../src/lib/methodology.js"
+import { coverageSchema, imageSourceSchema, generatedBriefAnalysisSchema, reportDetailsSchema, rewriteSchema, type BriefAnalysis, type BriefImage } from "../src/lib/methodology.js"
 import { briefInstructions, imageReadingInstructions } from "../src/lib/roles/design-lead.js"
 import { validateBrief, validateFeedback } from "./methodology/validation.js"
 
@@ -34,10 +34,19 @@ export interface Provider {
   feedback(session: DefenseSession, frames: Frame[]): Promise<Feedback>
 }
 
+// The report validator restores missing requirements as not verifiable.
+const providerReportDetails = reportDetailsSchema.extend({
+  coverage: z.array(z.unknown()).transform(rows => rows.flatMap(row => {
+    const parsed = coverageSchema.safeParse(row)
+    return parsed.success ? [parsed.data] : []
+  })),
+})
+const providerFeedbackSchema = generatedFeedbackSchema.extend({ details: providerReportDetails })
+
 // Some Responses providers place the complete rewrites array beside details.
 // Accept that layout only when the nested field is absent; verify all entries normally.
-const topLevelRewrites = generatedFeedbackSchema.extend({
-  details: reportDetailsSchema.omit({ rewrites: true }).strict(),
+const topLevelRewrites = providerFeedbackSchema.extend({
+  details: providerReportDetails.omit({ rewrites: true }).strict(),
   rewrites: z.array(rewriteSchema),
 })
 function readFeedback(text: string) {
@@ -46,7 +55,7 @@ function readFeedback(text: string) {
     const { rewrites, details, ...rest } = topLevelRewrites.parse(raw)
     return { ...rest, details: { ...details, rewrites } }
   }
-  return generatedFeedbackSchema.parse(raw)
+  return providerFeedbackSchema.parse(raw)
 }
 
 export class StructuredAnalysis {

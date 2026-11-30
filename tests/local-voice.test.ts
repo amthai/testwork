@@ -195,6 +195,18 @@ test("malformed model JSON is reported as a recoverable response format error", 
   await assert.rejects(provider.feedback(exampleSession, []), { code: "model_format", statusCode: 422 })
 })
 
+test("malformed coverage rows leave other report evidence intact", async t => {
+  const details = report.details!
+  const coverage = details.coverage.map(row => row.requirementId === "req_2" ? { ...row, requirementId: 2 } : row)
+  t.mock.method(globalThis, "fetch", async () => modelReply({ ...report, details: { ...details, coverage } }))
+  const provider = new DeepSeekProvider(config)
+  const feedback = await provider.feedback(exampleSession, [])
+  assert.deepEqual(feedback.details?.coverage.map(({ requirementId, status, evidenceIds }) => ({ requirementId, status, evidenceIds })), [
+    { requirementId: "req_1", status: "supported", evidenceIds: ["u1"] },
+    { requirementId: "req_2", status: "not_verifiable", evidenceIds: [] },
+  ])
+})
+
 test("a misplaced rewrites array preserves its entries and still requires verbatim evidence", async t => {
   const rewrites = [{ sourceId: "u1", before: exampleSession.transcript[0].text, after: "Я показал основной сценарий.", note: "Краткая формулировка." }]
   const { rewrites: _nested, ...details } = report.details!

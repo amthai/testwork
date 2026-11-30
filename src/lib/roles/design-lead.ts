@@ -236,7 +236,7 @@ ${socialStyle}
 Составь практический разбор по брифу, расшифровке и доступным кадрам.
 ${evaluationRules}
 Верни структурированный отчёт. title — конкретный итог без балла, summary — 2–3 коротких предложения, отражающие подтверждённые сильные стороны и главные ограничения. strengths — до ${reportLimits.strengths}, только с ID реплик пользователя или кадров. improvements=[]: подробные зоны роста находятся в details.findings, не дублируй их. nextSteps — до ${reportLimits.nextSteps} действий по приоритету, каждое должно следовать из конкретного finding; не добавляй здесь новые недостатки. limitations — честные границы проверки.
-details.methodologyVersion=${methodologyVersion}. coverage — по каждому requirement: supported (показано/объяснено), gap (есть доказательство несоответствия), not_discussed или not_verifiable.
+details.methodologyVersion=${methodologyVersion}. coverage — по каждому requirement: supported (показано/объяснено), gap (есть доказательство несоответствия), not_discussed или not_verifiable. В поле requirementId укажи точную строку id из brief.analysis.requirements, например "req_1".
 Отсутствие упоминания НЕ значит несделанную работу. Даже показанный экран не доказывает устройство Figma-файла.
 findings — до ${reportLimits.findings} существенных эпизодов.
 Для каждого: title, area; kind=work (дефект решения), answer (не обосновал ответ даже после уточнения), omission (не раскрыл в презентации, но не проверяли вопросом), unverified (нет оснований). basis=requirement (подтверждённое нарушение конкретного требования), risk (логический риск решения), recommendation (необязательная рекомендация), insufficient (нет данных). priority по влиянию, не по эмоциональности речи.
