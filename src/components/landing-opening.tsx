@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react"
+import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react"
 import { createPortal } from "react-dom"
 import { useInView, useReducedMotion } from "motion/react"
 
@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { LandingSpeakerRing } from "@/components/landing-speaker-ring"
 import { WorkspaceHeader } from "@/components/workspace-header"
 import { VoicePortrait } from "@/components/voice-portrait"
+import { HasRehearsalsContext } from "@/lib/history-availability"
 import { interviewerPortraits, type InterviewerPortrait } from "@/lib/interviewers"
 import { LidDragInput } from "@/lib/lid-drag-input"
 import type { createLidShell } from "@/lib/lid-shell"
@@ -77,6 +78,7 @@ function LandingTeamGrid({ open, shellReady }: { open: boolean, shellReady: bool
 }
 
 export function LandingOpening({ onStart }: { onStart: () => void }) {
+  const hasRehearsals = useContext(HasRehearsalsContext)
   const stageRef = useRef<HTMLDivElement>(null)
   const sceneRef = useRef<HTMLElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -271,7 +273,12 @@ export function LandingOpening({ onStart }: { onStart: () => void }) {
         <WorkspaceHeader current="landing" />
         <section className="landing-intro" aria-labelledby="landing-title">
           <h1 id="landing-title" className="type-title max-[700px]:type-h1">Покажи макеты AI-команде<br /> и отрепетируй выступление</h1>
-          <Button type="button" size="large" className="landing-start" onClick={onStart}>Начать репетицию</Button>
+          <div className="landing-actions">
+            <Button type="button" size="large" className="landing-action" onClick={onStart}>Начать репетицию</Button>
+            {hasRehearsals && <Button asChild variant="secondary" size="large" className="landing-action">
+              <a href="#history">Мои репетиции</a>
+            </Button>}
+          </div>
         </section>
       </div>
       <section

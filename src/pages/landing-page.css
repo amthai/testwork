@@ -1,3 +1,5 @@
+@reference "../typography.css";
+
 .landing-page {
   --landing-muted: #858585;
   --landing-gutter: clamp(20px, 5vw, 64px);
@@ -19,14 +21,27 @@
   margin: 150px var(--landing-gutter) 0;
   text-align: center;
 }
-.landing-page .landing-start {
-  vertical-align: top;
-  width: 269px;
-  max-width: 100%;
+.landing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
   margin-top: 50px;
-  padding: 0 12px;
 }
-.landing-start:focus-visible { z-index: 2; outline: 3px solid #95c5ff; outline-offset: 6px; }
+.landing-actions .landing-action {
+  flex: 1 1 160px;
+  min-width: 0;
+  max-width: min(269px, 100%);
+  padding-inline: 12px;
+}
+.landing-action:focus-visible { z-index: 2; outline: 3px solid #95c5ff; outline-offset: 6px; }
+
+@media (372px <= width <= 600px) {
+  .landing-actions:has(> a) .landing-action {
+    @apply type-text;
+    padding-inline: 4px;
+  }
+}
 
 .landing-team-spill, .landing-team-shell { display: none; }
 .landing-team-scene { --lid-radius: 38px; --lid-ratio: 960 / 628; margin-top: 96px; }
@@ -296,7 +311,7 @@
   .landing-brand .header-inner { padding-top: 32px; align-items: center; }
   .landing-intro { grid-area: 2 / 1; margin-top: 0; }
   .landing-intro h1 br, .landing-desktop-break { display: none; }
-  .landing-page .landing-start { margin-top: 36px; }
+  .landing-actions { margin-top: 36px; }
   .landing-team-scene { grid-area: 3 / 1; margin-top: 56px; }
   .landing-team { border-radius: 28px; }
   .landing-team-grid {

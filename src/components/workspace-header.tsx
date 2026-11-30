@@ -21,7 +21,7 @@ export function WorkspaceHeader({ current, openInNewTab, onHome, children }: Pro
       ) : (
         <a {...linkProps} href="#studio" className="workspace-logo" aria-label="Вслух — на главную"><Logo /></a>
       )}
-      {hasRehearsals && <nav className="workspace-nav" aria-label="Разделы «Вслух»">
+      {!landing && hasRehearsals && <nav className="workspace-nav" aria-label="Разделы «Вслух»">
         <Button asChild variant="secondary" className="workspace-history-link">
           <a {...linkProps} href="#history" aria-current={current === "history" ? "page" : undefined}>Мои репетиции</a>
         </Button>
