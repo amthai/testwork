@@ -1,5 +1,9 @@
 # Deployment report
 
+## Production — 0.13.3 — 2026-12-02
+
+Published commit `2a60e97` at 17:38:23 Chita time. The clean build, all 118 tests and release CI passed. An isolated candidate retained authorization and the test assignment across a restart. DeepSeek generated a greeting, SpeechKit streamed six WAV frames, and the short call ended with the expected insufficient-data status. All 45 files matched over HTTPS. Health, readiness and bootstrap returned HTTP 200. Both services were healthy with zero restarts. The production browser check confirmed all three 250 px gaps and the transition to assignment preparation. [Verification, backup and rollback](docs/knowledge/entries/2026-12/2026-12-02-landing-0133-release.md).
+
 ## Production — 0.13.2 — 2026-12-02
 
 Published commit `80f3faa` at 16:15:44 Chita time. The clean build, all 119 tests and release CI passed. The isolated candidate verified access and assignment persistence after restart. All 45 public files matched the release image over HTTPS. Health, readiness and bootstrap returned HTTP 200. Both services were healthy with zero restarts. The production browser check confirmed the static benefits block and the transition to assignment preparation. [Verification, backup and rollback](docs/knowledge/entries/2026-12/2026-12-02-landing-0132-release.md).
