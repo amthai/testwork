@@ -1,5 +1,6 @@
 import { LandingQuote } from "@/components/landing-quote"
 import { LandingOpening } from "@/components/landing-opening"
+import { LandingProcess } from "@/components/landing-process"
 import "./landing-page.css"
 
 const benefits = [
@@ -14,18 +15,22 @@ export function LandingPage({ onStart }: { onStart: () => void }) {
       <LandingOpening onStart={onStart} />
 
       <section className="landing-benefits landing-column" aria-labelledby="landing-benefits-title">
-        <h2 id="landing-benefits-title" className="type-h1 max-[700px]:type-h2"><span>“Вслух” будет полезен дизайнерам</span> перед защитой тестового задания, встречей с коллегами или презентацией<br className="landing-desktop-break" /> заказчику.</h2>
+        <h2 id="landing-benefits-title" className="type-h1 max-[700px]:type-h2"><span>“Вслух” помогает дизайнерам</span> не волноваться, отрепетировать презентацию и посмотреть,<br className="landing-desktop-break" /> что ждет на реальном собесе</h2>
         <ul>{benefits.map(([icon, first, second]) => <li key={first}>
           <img className="landing-benefit-icon" src={`/landing/${icon}.svg`} width={48} height={48} alt="" />
           <span className="type-text">{first}<br />{second}</span>
         </li>)}</ul>
       </section>
 
-      <LandingQuote />
+      <LandingProcess />
+      <LandingQuote onStart={onStart} />
     </main>
     <footer className="landing-footer type-caption">
-      <p>«Вслух» работает на ИИ-технологии, У каждой своя задача:<br />GigaAM v3 распознаёт русскую, DeepSeek Flash является основным мозгом, Яндекс SpeechKit озвучивает реплики интервьюера.</p>
-      <span>Контакты</span>
+      <img className="landing-footer-divider" src="/landing/footer-divider.svg" width={1080} height={1} alt="" />
+      <div className="landing-footer-copy">
+        <p>«Вслух» работает на ИИ-технологии, у каждой своя задача.<br />GigaAM v3 распознаёт русскую речь, DeepSeek Flash является основным мозгом, Яндекс SpeechKit озвучивает реплики интервьюера.</p>
+        <span>Контакты</span>
+      </div>
     </footer>
   </div>
 }

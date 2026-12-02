@@ -4,6 +4,7 @@ import { useInView, useReducedMotion } from "motion/react"
 
 import { Button } from "@/components/ui/button"
 import { LandingSpeakerRing } from "@/components/landing-speaker-ring"
+import { LandingTitle } from "@/components/landing-title"
 import { WorkspaceHeader } from "@/components/workspace-header"
 import { VoicePortrait } from "@/components/voice-portrait"
 import { HasRehearsalsContext } from "@/lib/history-availability"
@@ -272,7 +273,7 @@ export function LandingOpening({ onStart }: { onStart: () => void }) {
       <div className="landing-opening-copy">
         <WorkspaceHeader current="landing" />
         <section className="landing-intro" aria-labelledby="landing-title">
-          <h1 id="landing-title" className="type-title max-[700px]:type-h1">Покажи макеты AI-команде<br /> и отрепетируй выступление</h1>
+          <LandingTitle />
           <div className="landing-actions">
             <Button type="button" size="large" className="landing-action" onClick={onStart}>Начать репетицию</Button>
             {hasRehearsals && <Button asChild variant="secondary" size="large" className="landing-action">
