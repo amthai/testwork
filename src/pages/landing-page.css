@@ -11,8 +11,8 @@
   --landing-muted: #858585;
   --landing-gutter: clamp(20px, 5vw, 64px);
   --landing-action-delay: 400ms;
-  --landing-section-gap: 200px;
-  --landing-process-section-gap: clamp(56px, 8vw, 96px);
+  --landing-section-gap: 250px;
+  --landing-content-gap: 200px;
   background: var(--background);
   color: var(--foreground);
   min-height: 100svh;
@@ -276,9 +276,18 @@
   margin-top: 12px;
   color: rgb(255 255 255 / 50%);
 }
-.landing-benefits { margin-top: var(--landing-section-gap); }
-.landing-benefits h2 { color: var(--landing-muted); }
-.landing-benefits h2 span { color: #fff; }
+.landing-benefits {
+  margin-top: var(--landing-section-gap);
+  container-type: inline-size;
+}
+.landing-benefits h2,
+.landing-process-text {
+  line-height: calc(1em + 4px);
+  font-weight: 600;
+}
+.landing-benefits h2 {
+  font-size: clamp(24px, calc(100cqi * 64 / 960), 64px);
+}
 .landing-benefits ul { display: flex; gap: 48px; margin-top: 50px; }
 .landing-benefits li {
   display: flex;
@@ -297,44 +306,22 @@
 }
 .landing-process {
   --landing-column-width: 964px;
-  margin-block-start: var(--landing-process-section-gap);
+  margin-block-start: var(--landing-section-gap);
   container-type: inline-size;
   text-align: center;
 }
-.landing-process-list { display: grid; gap: 200px; }
+.landing-process-list { display: grid; gap: var(--landing-content-gap); }
 .landing-process-text {
-  font-size: clamp(32px, calc(100cqi * 76 / 964), 76px);
-  line-height: calc(1em + 4px);
-  font-weight: 600;
+  font-size: clamp(32px, calc(100cqi * 64 / 964), 64px);
   letter-spacing: -.02em;
 }
 @media (width > 700px) {
   .landing-process-text { white-space: nowrap; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .landing-process {
-    /* Bring the quote to its center trigger just after the last step fades. */
-    --landing-process-tail-margin: calc(32px - var(--landing-process-trailing-space, 0px) - min(72px, 9vw));
-    /* Match the gap below the last step when the first step reaches focus. */
-    --landing-process-entry-gap: max(var(--landing-process-section-gap), var(--landing-process-gap-base, 0px) + var(--landing-process-tail-margin));
-    min-height: var(--landing-process-track-height, 100svh);
-    margin-block-start: calc(var(--landing-process-entry-gap) - var(--landing-process-leading-space, 0px));
-    margin-block-end: var(--landing-process-tail-margin);
-  }
-  .landing-process + .landing-closing { margin-block-start: 0; }
-  .landing-process-stage {
-    position: sticky;
-    top: 0;
-    height: 100svh;
-    overflow: clip;
-  }
-  .landing-process .landing-process-list {
-    position: relative;
-    gap: clamp(88px, 18svh, 160px);
-  }
+@media (prefers-reduced-motion: reduce) {
   .landing-process-text {
-    opacity: var(--landing-step-opacity, 0);
-    transform: var(--landing-step-transform, none);
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 .landing-closing {
@@ -342,7 +329,7 @@
   display: grid;
   justify-items: center;
   gap: 20px;
-  margin-block-start: var(--landing-process-section-gap);
+  margin-block-start: var(--landing-section-gap);
   text-align: center;
 }
 .landing-quote {
@@ -377,7 +364,7 @@
 }
 .landing-footer {
   width: min(1080px, calc(100% - 2 * var(--landing-gutter)));
-  margin: var(--landing-section-gap) auto 0;
+  margin: var(--landing-content-gap) auto 0;
   padding-bottom: 50px;
   color: var(--landing-muted);
   line-height: 18px;
@@ -396,7 +383,7 @@
   .landing-benefits ul { flex-wrap: wrap; gap: 24px 36px; }
 }
 @media (max-width: 700px) {
-  .landing-page { --landing-section-gap: 150px; }
+  .landing-page { --landing-content-gap: 150px; }
   .landing-opening-stage {
     display: grid;
     grid-template: minmax(86px, 1fr) auto auto minmax(0, 1fr) / 100%;
@@ -423,7 +410,6 @@
     overflow-wrap: anywhere;
   }
   .landing-benefits ul { flex-direction: column; margin-top: 32px; }
-  .landing-process-list { gap: var(--landing-section-gap); }
   .landing-process-text { text-wrap: balance; }
   .landing-footer-copy { flex-direction: column; }
 }

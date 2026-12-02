@@ -52,7 +52,7 @@
 :root {
   color-scheme: dark;
   --background: #000;
-  --foreground: #fff;
+  --foreground: #f1f1f1;
   --card: #141414;
   --card-foreground: var(--foreground);
   --popover: var(--surface-3);

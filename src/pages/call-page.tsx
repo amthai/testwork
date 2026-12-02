@@ -89,7 +89,7 @@ export function CallPage({
             {!isEnding && aiState !== "disconnected" && stage === "presentation" && <p className="mt-5 max-w-sm type-text text-current/75">Расскажи о работе. Когда закончишь показ, скажи ИИ-агенту, что готов к вопросам.</p>}
             {!isEnding && aiState !== "disconnected" && stage === "wrap_up" && <p className="mt-4 max-w-sm type-text text-current/75">Можно дополнить ответ или сказать, что добавлять нечего. Затем подготовим разбор.</p>}
             {audioBlocked && <Button onClick={onPlayAudio} className="mt-5"><IconVolume /> Включить звук интервьюера</Button>}
-            {(aiState === "disconnected" || error) && <div className="mt-5 max-w-md space-y-3"><p role="alert" className="type-text text-white/85">{error || "Связь с интервьюером потеряна. Уже полученные реплики сохранены."}</p><Button variant="primary" onClick={onReconnect} disabled={isJoining || isEnding}>{isJoining ? <IconLoader2 className="motion-safe:animate-spin" /> : <IconRefresh />} Подключиться снова</Button></div>}
+            {(aiState === "disconnected" || error) && <div className="mt-5 max-w-md space-y-3"><p role="alert" className="type-text text-foreground/85">{error || "Связь с интервьюером потеряна. Уже полученные реплики сохранены."}</p><Button variant="primary" onClick={onReconnect} disabled={isJoining || isEnding}>{isJoining ? <IconLoader2 className="motion-safe:animate-spin" /> : <IconRefresh />} Подключиться снова</Button></div>}
             {isEnding && <p role="status" className="mt-5 flex items-center gap-2 type-caption"><IconLoader2 className="size-4 motion-safe:animate-spin" /> Разбор откроется после прощания.</p>}
           </div>
 

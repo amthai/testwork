@@ -118,7 +118,7 @@ const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
     const tint = color === "gray" ? "var(--accent)" : `color-mix(in srgb, ${colorValue} 15%, var(--background))`;
     const colorStyle = isSolid ? {
       backgroundColor: statusFill ? colorValue : tint,
-      color: statusFill ? "white" : "var(--foreground)",
+      color: "var(--foreground)",
     } : {};
 
     // The dot carries the full-strength hex. Gray uses the theme's muted text

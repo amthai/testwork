@@ -253,7 +253,7 @@ function App() {
   const duration = session ? formatDuration(((session.endedAt ?? now) - session.createdAt) / 1000) : "00:00"
   return (
     <HasRehearsalsContext.Provider value={config?.hasRehearsals ?? false}>
-      <a href="#main-content" className="opacity-0 focus:opacity-100 fixed left-4 top-4 z-50 -translate-y-24 rounded-lg bg-zinc-950 px-4 py-2 type-caption text-white focus:translate-y-0">Перейти к содержанию</a>
+      <a href="#main-content" className="opacity-0 focus:opacity-100 fixed left-4 top-4 z-50 -translate-y-24 rounded-lg bg-zinc-950 px-4 py-2 type-caption text-foreground focus:translate-y-0">Перейти к содержанию</a>
       <Suspense fallback={<main id="main-content"><ScreenLoader /></main>}>
       <AnimatePresence mode="wait" initial={false}>
         {view === "landing" && <LandingPage key="landing" onStart={openPreflight} />}
