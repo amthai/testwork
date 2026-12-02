@@ -1,5 +1,9 @@
 # Deployment report
 
+## Production — 0.13.2 — 2026-12-02
+
+Published commit `80f3faa` at 16:15:44 Chita time. The clean build, all 119 tests and release CI passed. The isolated candidate verified access and assignment persistence after restart. All 45 public files matched the release image over HTTPS. Health, readiness and bootstrap returned HTTP 200. Both services were healthy with zero restarts. The production browser check confirmed the static benefits block and the transition to assignment preparation. [Verification, backup and rollback](docs/knowledge/entries/2026-12/2026-12-02-landing-0132-release.md).
+
 ## Production — 0.13.1 — 2026-11-30
 
 Published commit `6989210` at 17:45:35 Chita time. The build, all 118 tests, and release CI passed. The isolated candidate verified invitation access and assignment persistence after restart. All 43 public files matched the release image over HTTPS. Health, readiness, and bootstrap returned HTTP 200. Both services were healthy with zero restarts. The in-app browser opened assignment preparation from the production homepage. [Verification, backup, and rollback](docs/knowledge/entries/2026-11/2026-11-30-landing-history-release.md).
