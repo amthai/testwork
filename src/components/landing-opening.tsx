@@ -275,7 +275,7 @@ export function LandingOpening({ onStart }: { onStart: () => void }) {
         <section className="landing-intro" aria-labelledby="landing-title">
           <LandingTitle />
           <div className="landing-actions">
-            <Button type="button" size="large" className="landing-action" onClick={onStart}>Начать репетицию</Button>
+            <Button type="button" size="large" className="landing-action landing-start-action" onClick={onStart}>Начать репетицию</Button>
             {hasRehearsals && <Button asChild variant="secondary" size="large" className="landing-action">
               <a href="#history">Мои репетиции</a>
             </Button>}

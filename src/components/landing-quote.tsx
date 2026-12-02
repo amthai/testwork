@@ -1,18 +1,23 @@
-import { useRef, useState } from "react"
-import { useMotionValueEvent, useScroll } from "motion/react"
+import { useEffect, useRef, useState } from "react"
+import { scroll } from "motion/react"
 import { Button } from "@/components/ui/button"
 
 export function LandingQuote({ onStart }: { onStart: () => void }) {
   const ref = useRef<HTMLHeadingElement>(null)
   const [visible, setVisible] = useState(false)
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["center center", "center start"],
-  })
+  useEffect(() => {
+    const heading = ref.current
+    if (visible || !heading) return
 
-  useMotionValueEvent(scrollYProgress, "change", progress => {
-    if (!visible && progress > 0) setVisible(true)
-  })
+    return scroll((_progress, { y }) => {
+      const { top, bottom, height } = heading.getBoundingClientRect()
+      const viewportHeight = document.documentElement.clientHeight
+      const distanceToCenter = top + height / 2 - viewportHeight / 2
+      const remainingScroll = y.scrollLength - y.current
+      const nearEnd = remainingScroll <= 96 && remainingScroll < distanceToCenter && bottom <= viewportHeight
+      if (distanceToCenter <= 0 || nearEnd) setVisible(true)
+    })
+  }, [visible])
 
   return <section className="landing-closing landing-column" aria-labelledby="landing-closing-title" data-visible={visible}>
     <h2 id="landing-closing-title" ref={ref} className="landing-quote">Видно мой экран?</h2>

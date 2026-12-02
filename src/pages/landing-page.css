@@ -10,6 +10,9 @@
 .landing-page {
   --landing-muted: #858585;
   --landing-gutter: clamp(20px, 5vw, 64px);
+  --landing-action-delay: 400ms;
+  --landing-section-gap: 200px;
+  --landing-process-section-gap: clamp(56px, 8vw, 96px);
   background: var(--background);
   color: var(--foreground);
   min-height: 100svh;
@@ -73,6 +76,10 @@
   }
 }
 
+.landing-opening-track {
+  /* Measure the section gap from the bottom edge of the opened lid. */
+  margin-bottom: calc(0px - var(--lid-tail, 0px));
+}
 .landing-team-spill, .landing-team-shell { display: none; }
 .landing-team-scene { --lid-radius: 38px; --lid-ratio: 960 / 628; margin-top: 96px; }
 .landing-team {
@@ -269,7 +276,7 @@
   margin-top: 12px;
   color: rgb(255 255 255 / 50%);
 }
-.landing-benefits { margin-top: 200px; }
+.landing-benefits { margin-top: var(--landing-section-gap); }
 .landing-benefits h2 { color: var(--landing-muted); }
 .landing-benefits h2 span { color: #fff; }
 .landing-benefits ul { display: flex; gap: 48px; margin-top: 50px; }
@@ -290,7 +297,7 @@
 }
 .landing-process {
   --landing-column-width: 964px;
-  margin-top: 200px;
+  margin-block-start: var(--landing-process-section-gap);
   container-type: inline-size;
   text-align: center;
 }
@@ -305,22 +312,37 @@
   .landing-process-text { white-space: nowrap; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .landing-process-list > li { opacity: var(--landing-process-opacity, 1); }
-  .landing-process-text { opacity: 0; }
-  .landing-process-text[data-visible="true"] {
-    animation: landing-process-reveal 850ms cubic-bezier(.22, 1, .36, 1) both;
+  .landing-process {
+    /* Bring the quote to its center trigger just after the last step fades. */
+    --landing-process-tail-margin: calc(32px - var(--landing-process-trailing-space, 0px) - min(72px, 9vw));
+    /* Match the gap below the last step when the first step reaches focus. */
+    --landing-process-entry-gap: max(var(--landing-process-section-gap), var(--landing-process-gap-base, 0px) + var(--landing-process-tail-margin));
+    min-height: var(--landing-process-track-height, 100svh);
+    margin-block-start: calc(var(--landing-process-entry-gap) - var(--landing-process-leading-space, 0px));
+    margin-block-end: var(--landing-process-tail-margin);
+  }
+  .landing-process + .landing-closing { margin-block-start: 0; }
+  .landing-process-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: clip;
+  }
+  .landing-process .landing-process-list {
+    position: relative;
+    gap: clamp(88px, 18svh, 160px);
+  }
+  .landing-process-text {
+    opacity: var(--landing-step-opacity, 0);
+    transform: var(--landing-step-transform, none);
   }
 }
-@keyframes landing-process-reveal {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: none; }
-}
 .landing-closing {
-  --landing-quote-duration: 800ms;
+  --landing-quote-duration: calc(2 * var(--landing-action-delay));
   display: grid;
   justify-items: center;
   gap: 20px;
-  margin-top: 200px;
+  margin-block-start: var(--landing-process-section-gap);
   text-align: center;
 }
 .landing-quote {
@@ -335,29 +357,27 @@
 
 @media screen and (prefers-reduced-motion: no-preference) {
   .landing-quote { opacity: 0; }
+  .landing-start-action,
   .landing-closing-action { opacity: 0; visibility: hidden; }
   .landing-closing[data-visible="true"] .landing-quote {
     animation: landing-quote-reveal var(--landing-quote-duration) ease-out both;
   }
+  .landing-title[data-revealed="true"] + .landing-actions .landing-start-action,
   .landing-closing[data-visible="true"] .landing-closing-action {
-    animation: landing-closing-action-reveal 360ms ease-out calc(var(--landing-quote-duration) / 2) both;
-  }
-  .landing-footer {
-    /* Leave enough scroll room to center the quote on tall viewports. */
-    min-block-size: calc(50vh - var(--landing-section-gap, 200px) - 84px - min(64px, 8vw));
+    animation: landing-action-reveal 360ms ease-out var(--landing-action-delay) both;
   }
 }
 @keyframes landing-quote-reveal {
   from { opacity: 0; clip-path: inset(0 100% 0 0); }
   to { opacity: 1; clip-path: inset(0); }
 }
-@keyframes landing-closing-action-reveal {
+@keyframes landing-action-reveal {
   from { opacity: 0; transform: scale(.94); visibility: hidden; }
   to { opacity: 1; transform: scale(1); visibility: visible; }
 }
 .landing-footer {
   width: min(1080px, calc(100% - 2 * var(--landing-gutter)));
-  margin: 200px auto 0;
+  margin: var(--landing-section-gap) auto 0;
   padding-bottom: 50px;
   color: var(--landing-muted);
   line-height: 18px;
@@ -377,10 +397,6 @@
 }
 @media (max-width: 700px) {
   .landing-page { --landing-section-gap: 150px; }
-  .landing-opening-track {
-    /* Count the next section's gap from the hinge, inside the sticky stage. */
-    margin-bottom: calc(0px - var(--lid-tail, 0px));
-  }
   .landing-opening-stage {
     display: grid;
     grid-template: minmax(86px, 1fr) auto auto minmax(0, 1fr) / 100%;
@@ -406,11 +422,9 @@
     margin-top: clamp(4px, 1.25cqw, 9px);
     overflow-wrap: anywhere;
   }
-  .landing-benefits, .landing-process { margin-top: var(--landing-section-gap); }
   .landing-benefits ul { flex-direction: column; margin-top: 32px; }
   .landing-process-list { gap: var(--landing-section-gap); }
   .landing-process-text { text-wrap: balance; }
-  .landing-closing, .landing-footer { margin-top: var(--landing-section-gap); }
   .landing-footer-copy { flex-direction: column; }
 }
 @media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
