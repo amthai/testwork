@@ -1,7 +1,9 @@
 import { Fragment, useRef, type CSSProperties } from "react"
 import { useInView } from "motion/react"
+import { LandingIconWord } from "@/components/landing-icon-word"
 
-const title = "Защити тестовую работу\nперед AI-командой"
+const title = "Защити тестовую\nработу перед\nAI-командой"
+const glyphStaggerMs = 15
 
 function layoutTitle(text: string) {
   const segmenter = typeof Intl.Segmenter === "function"
@@ -24,17 +26,23 @@ export function LandingTitle() {
   const ref = useRef<HTMLHeadingElement>(null)
   const inView = useInView(ref, { once: true, amount: 0.2 })
 
-  return <h1 id="landing-title" ref={ref} className="landing-title" aria-label={title.replace("\n", " ")} data-revealed={inView}>
+  return <h1 id="landing-title" ref={ref} className="landing-title" aria-label={title.replaceAll("\n", " ")} data-revealed={inView}>
     <span aria-hidden="true">
       {lines.map((words, lineIndex) => <Fragment key={lineIndex}>
         {lineIndex > 0 && <><br className="landing-desktop-break" />{" "}</>}
-        {words.map(({ word, glyphs }) => <span className="serega-gentle__word" key={word}>
-          {glyphs.map(({ glyph, index }) => <span
+        {words.map(({ word, glyphs }) => {
+          const letters = glyphs.map(({ glyph, index }) => <span
             className="serega-gentle__unit"
             key={index}
-            style={{ "--glyph-index": index } as CSSProperties}
-          >{glyph}</span>)}
-        </span>)}
+            style={{ "--glyph-delay": `${index * glyphStaggerMs}ms` } as CSSProperties}
+          >{glyph}</span>)
+
+          return <span className="serega-gentle__word" key={word}>
+            {word === "тестовую" ? <LandingIconWord icon="laptop" revealed={inView} delay={glyphs[0].index * glyphStaggerMs}>
+              {letters}
+            </LandingIconWord> : letters}
+          </span>
+        })}
       </Fragment>)}
     </span>
   </h1>

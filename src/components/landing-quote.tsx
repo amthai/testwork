@@ -20,7 +20,11 @@ export function LandingQuote({ onStart }: { onStart: () => void }) {
   }, [visible])
 
   return <section className="landing-closing landing-column" aria-labelledby="landing-closing-title" data-visible={visible}>
-    <h2 id="landing-closing-title" ref={ref} className="landing-quote">Видно мой экран?</h2>
+    <h2 id="landing-closing-title" ref={ref} className="landing-quote">
+      Видно мой <span className="landing-inline-icon landing-inline-photo">
+        <img src={`${import.meta.env.BASE_URL}landing/inline-tv.png`} width={191} height={180} alt="" />
+      </span>{" "}экран?
+    </h2>
     <div className="landing-closing-action">
       <Button type="button" size="large" className="landing-action w-full" onClick={onStart}>Да, погнали!</Button>
     </div>
