@@ -1,5 +1,9 @@
 # Deployment report
 
+## Production — 0.13.5 — 2026-12-03
+
+Published commit `4055d89` at 14:48:09 Chita time. The release includes earlier loading of the lid module, a temporary lid edge, lossless inline WebP images, and updated mobile type and spacing. The build, 118 tests and release CI passed. An isolated candidate retained authorization and the test assignment across a restart. All 55 production files matched over HTTPS. Health, readiness and bootstrap returned HTTP 200. Both services were healthy with zero restarts. The public page at 390 px showed the new typography and images, and the lid unfolded on scroll. [Verification, backup, and rollback](docs/knowledge/entries/2026-12/2026-12-03-landing-0135-release.md).
+
 ## Production — 0.13.4 — 2026-12-02
 
 Published commit `dab2a8d` at 21:45:24 Chita time. The release includes the inline icons and five PNG illustrations, including the television in the closing line. The build, 118 tests and release CI passed. An isolated candidate retained authorization and the test assignment across a restart. All 55 production files matched over HTTPS. Health, readiness and bootstrap returned HTTP 200. Both services were healthy with zero restarts. [Verification, backup and rollback](docs/knowledge/entries/2026-12/2026-12-02-landing-0134-release.md).
