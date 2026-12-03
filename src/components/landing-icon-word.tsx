@@ -16,11 +16,10 @@ const icons = {
 type LandingIconWordProps = {
   icon: keyof typeof icons
   children: ReactNode
-  revealed?: boolean
-  delay?: number
+  animate?: boolean
 }
 
-export function LandingIconWord({ icon, children, revealed, delay }: LandingIconWordProps) {
+export function LandingIconWord({ icon, children, animate = true }: LandingIconWordProps) {
   const ref = useRef<HTMLSpanElement>(null)
   const inView = useInView(ref, { once: true, amount: 0.6 })
   const image = icons[icon]
@@ -33,7 +32,7 @@ export function LandingIconWord({ icon, children, revealed, delay }: LandingIcon
   return <span className="landing-icon-word">
     <span
       className={isPhoto ? "landing-inline-icon landing-inline-photo" : "landing-inline-icon"}
-      ref={revealed === undefined ? ref : undefined}
+      ref={animate ? ref : undefined}
       style={size}
     >
       <img
@@ -41,8 +40,7 @@ export function LandingIconWord({ icon, children, revealed, delay }: LandingIcon
         width={width}
         height={height}
         alt=""
-        data-revealed={revealed ?? inView}
-        style={delay === undefined ? undefined : { "--landing-icon-delay": `${delay}ms` } as CSSProperties}
+        data-revealed={animate ? inView : undefined}
       />
     </span>{"\u00a0"}{children}
   </span>

@@ -7,16 +7,18 @@ type Props = {
   current: "landing" | "studio" | "history"
   openInNewTab?: boolean
   onHome?: () => void
+  onLogoReady?: () => void
+  stillLogo?: boolean
   children?: ReactNode
 }
 
-export function WorkspaceHeader({ current, openInNewTab, onHome, children }: Props) {
+export function WorkspaceHeader({ current, openInNewTab, onHome, onLogoReady, stillLogo, children }: Props) {
   const hasRehearsals = useContext(HasRehearsalsContext)
   const landing = current === "landing"
   const linkProps = openInNewTab ? { target: "_blank", rel: "noopener", title: "Откроется в новой вкладке" } : undefined
   return <header className={landing ? "workspace-header landing-brand" : "workspace-header"}>
     <div className="header-inner">
-      {landing ? <div className="workspace-logo"><Logo /></div> : onHome ? (
+      {landing ? <div className="workspace-logo"><Logo onReady={onLogoReady} forceStill={stillLogo} /></div> : onHome ? (
         <button type="button" className="workspace-logo" aria-label="Вслух — на главную" onClick={onHome}><Logo /></button>
       ) : (
         <a {...linkProps} href="#studio" className="workspace-logo" aria-label="Вслух — на главную"><Logo /></a>

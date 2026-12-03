@@ -182,6 +182,7 @@
 .brand-wordmark { display: block; width: 100%; height: 38px; position: relative; }
 .brand-wordmark > img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .brand-wordmark canvas { position: absolute; inset: 0; background: var(--background); }
+.brand-wordmark[data-still-material] { --brand-wordmark-motion-image: none; }
 .brand-wordmark[data-show-material]:not(:has(canvas))::after {
   content: "";
   position: absolute;

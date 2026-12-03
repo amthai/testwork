@@ -22,6 +22,8 @@ const team = [
 
 const openingDistance = 520
 const speakerFadeMs = 350
+const openingLoadTimeoutMs = 10_000
+const openingImages = ".landing-team img, .landing-team-spill img, .landing-title img"
 
 function LandingTeamGrid({ open, shellReady }: { open: boolean, shellReady: boolean }) {
   const gridRef = useRef<HTMLDivElement>(null)
@@ -78,13 +80,61 @@ function LandingTeamGrid({ open, shellReady }: { open: boolean, shellReady: bool
   </div>
 }
 
-export function LandingOpening({ onStart }: { onStart: () => void }) {
+export function LandingOpening({ onStart, pending, onReady }: { onStart: () => void; pending: boolean; onReady: () => void }) {
   const hasRehearsals = useContext(HasRehearsalsContext)
   const stageRef = useRef<HTMLDivElement>(null)
   const sceneRef = useRef<HTMLElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const settleUnloadedShell = useRef<(() => void) | null>(null)
   const [open, setOpen] = useState(false)
-  const [shellReady, setShellReady] = useState(false)
+  const [shellState, setShellState] = useState<"loading" | "ready" | "static">("loading")
+  const [logoReady, setLogoReady] = useState(false)
+  const [media, setMedia] = useState<{ reflectionReady: boolean } | null>(null)
+  const [expired, setExpired] = useState(false)
+  const shellReady = shellState === "ready"
+  const markLogoReady = useCallback(() => setLogoReady(true), [])
+
+  useEffect(() => {
+    const stage = stageRef.current
+    if (!stage) return
+    let active = true
+    const images = Array.from(stage.querySelectorAll<HTMLImageElement>(openingImages))
+    const decoded = images.map(async image => {
+      try {
+        await image.decode()
+        return true
+      } catch {
+        const available = image.complete && image.naturalWidth > 0
+        if (active && !available) image.setAttribute("data-hero-image-unavailable", "")
+        return available
+      }
+    })
+    void Promise.all([Promise.all(decoded), document.fonts.ready]).then(([available]) => {
+      if (active) setMedia(current => current ?? {
+        reflectionReady: images.every((image, index) => !image.closest(".landing-team-spill") || available[index]),
+      })
+    })
+    return () => { active = false }
+  }, [])
+
+  useEffect(() => {
+    if (!pending) return
+    const timeout = window.setTimeout(() => {
+      settleUnloadedShell.current?.()
+      const stage = stageRef.current
+      if (document.fonts.status === "loading") stage?.setAttribute("data-hero-fallback-font", "")
+      stage?.querySelectorAll<HTMLImageElement>(openingImages).forEach(image => {
+        if (!image.complete || !image.naturalWidth) image.setAttribute("data-hero-image-unavailable", "")
+      })
+      setMedia(current => current ?? { reflectionReady: false })
+      setExpired(true)
+    }, openingLoadTimeoutMs)
+    return () => window.clearTimeout(timeout)
+  }, [pending])
+
+  useEffect(() => {
+    if (pending && (expired || (logoReady && media && shellState !== "loading"))) onReady()
+  }, [expired, logoReady, media, onReady, pending, shellState])
 
   useLayoutEffect(() => {
     const stage = stageRef.current
@@ -165,15 +215,26 @@ export function LandingOpening({ onStart }: { onStart: () => void }) {
       scheduleUpdate()
     }
 
+    const showStaticLid = () => {
+      track?.setAttribute("data-static-lid", "")
+      setShellState("static")
+      scheduleMeasure()
+    }
+
+    settleUnloadedShell.current = () => {
+      if (shell) return
+      ++generation
+      showStaticLid()
+    }
+
     async function configureShell() {
       const current = ++generation
       shell?.dispose()
       shell = undefined
       viewportKey = ""
-      setShellReady(false)
+      setShellState("loading")
       if (!motionPreference.matches) {
-        track?.setAttribute("data-static-lid", "")
-        scheduleMeasure()
+        showStaticLid()
         return
       }
       if (!canvas) return
@@ -186,22 +247,17 @@ export function LandingOpening({ onStart }: { onStart: () => void }) {
         // A fresh shell starts closed, including after a context restoration.
         fold = undefined
         update()
-        setShellReady(true)
+        setShellState("ready")
       } catch {
         shell?.dispose()
         shell = undefined
-        if (generation === current) {
-          track?.setAttribute("data-static-lid", "")
-          scheduleMeasure()
-        }
+        if (generation === current) showStaticLid()
       }
     }
 
     const onContextLost = (event: Event) => {
       event.preventDefault()
-      track?.setAttribute("data-static-lid", "")
-      setShellReady(false)
-      scheduleMeasure()
+      showStaticLid()
     }
     canvas.addEventListener("webglcontextlost", onContextLost)
     canvas.addEventListener("webglcontextrestored", configureShell)
@@ -252,6 +308,7 @@ export function LandingOpening({ onStart }: { onStart: () => void }) {
     window.addEventListener("resize", scheduleMeasure)
     return () => {
       ++generation
+      settleUnloadedShell.current = null
       if (frame !== null) cancelAnimationFrame(frame)
       window.removeEventListener("touchstart", onTouchStart, true)
       window.removeEventListener("touchmove", onTouchMove, true)
@@ -268,15 +325,15 @@ export function LandingOpening({ onStart }: { onStart: () => void }) {
       window.removeEventListener("resize", scheduleMeasure)
     }
   }, [])
-  return <div className="landing-opening-track" data-lid-ready={shellReady || undefined}
+  return <div className="landing-opening-track" inert={pending} data-lid-ready={shellReady || undefined}
     style={{ "--lid-travel": `${openingDistance}px` } as CSSProperties}>
     <div className="landing-opening-stage" ref={stageRef}>
       <div className="landing-opening-copy">
-        <WorkspaceHeader current="landing" />
+        <WorkspaceHeader current="landing" onLogoReady={markLogoReady} stillLogo={expired} />
         <section className="landing-intro" aria-labelledby="landing-title">
           <LandingTitle />
           <div className="landing-actions">
-            <Button type="button" size="large" className="landing-action landing-start-action" onClick={onStart}>Начать репетицию</Button>
+            <Button type="button" size="large" className="landing-action" onClick={onStart}>Начать репетицию</Button>
             {hasRehearsals && <Button asChild variant="secondary" size="large" className="landing-action">
               <a href="#history">Мои репетиции</a>
             </Button>}
@@ -288,7 +345,7 @@ export function LandingOpening({ onStart }: { onStart: () => void }) {
         className="landing-team-scene landing-column"
         aria-label="Команда интервьюеров"
       >
-        <div className="landing-team-spill" aria-hidden="true">
+        <div className="landing-team-spill" data-reflection-ready={media?.reflectionReady || undefined} aria-hidden="true">
           <div className="landing-spill-colors">
             {team.map(({ portrait }) => <img key={portrait} alt=""
               src={`${import.meta.env.BASE_URL}landing/${portrait}.webp`} />)}
