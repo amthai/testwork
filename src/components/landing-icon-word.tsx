@@ -7,10 +7,10 @@ const icons = {
   checkedBox: { file: "checked-box.svg", width: 56, height: 56 },
   stack: { file: "stack.svg", width: 56, height: 56 },
   document: { file: "document.svg", width: 56, height: 56 },
-  chimpanzee: { file: "inline-chimpanzee.png", width: 272, height: 168, exportScale: 3 },
-  pigeons: { file: "inline-pigeons.png", width: 345, height: 198, exportScale: 3 },
-  pistol: { file: "inline-pistol.png", width: 292, height: 240, exportScale: 3 },
-  file: { file: "inline-metal-file.png", width: 357, height: 198, exportScale: 3 },
+  chimpanzee: { file: "inline-chimpanzee.webp", width: 272, height: 168, exportScale: 3 },
+  pigeons: { file: "inline-pigeons.webp", width: 345, height: 198, exportScale: 3 },
+  pistol: { file: "inline-pistol.webp", width: 292, height: 240, exportScale: 3 },
+  file: { file: "inline-metal-file.webp", width: 357, height: 198, exportScale: 3 },
 }
 
 type LandingIconWordProps = {
@@ -44,6 +44,6 @@ export function LandingIconWord({ icon, children, revealed, delay }: LandingIcon
         data-revealed={revealed ?? inView}
         style={delay === undefined ? undefined : { "--landing-icon-delay": `${delay}ms` } as CSSProperties}
       />
-    </span>{" "}{children}
+    </span>{"\u00a0"}{children}
   </span>
 }

@@ -268,7 +268,8 @@ export function LandingOpening({ onStart }: { onStart: () => void }) {
       window.removeEventListener("resize", scheduleMeasure)
     }
   }, [])
-  return <div className="landing-opening-track" style={{ "--lid-travel": `${openingDistance}px` } as CSSProperties}>
+  return <div className="landing-opening-track" data-lid-ready={shellReady || undefined}
+    style={{ "--lid-travel": `${openingDistance}px` } as CSSProperties}>
     <div className="landing-opening-stage" ref={stageRef}>
       <div className="landing-opening-copy">
         <WorkspaceHeader current="landing" />

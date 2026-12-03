@@ -34,6 +34,8 @@
 .landing-title {
   @apply type-h1;
   --landing-inline-icon-size: calc(66em / 76);
+  font-size: 48px;
+  line-height: 52px;
   letter-spacing: -.02em;
 }
 .landing-title .serega-gentle__word { display: inline-block; white-space: nowrap; }
@@ -44,7 +46,12 @@
   width: var(--landing-inline-icon-size, .875em);
   vertical-align: -.15em;
 }
-.landing-inline-icon img { position: relative; top: .05em; width: 100%; height: auto; }
+.landing-inline-icon img {
+  position: relative;
+  top: calc(.05em - var(--landing-inline-icon-lift, 0px));
+  width: 100%;
+  height: auto;
+}
 .landing-inline-photo {
   position: relative;
   height: .5em;
@@ -131,6 +138,9 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   :where(.landing-opening-track:not([data-static-lid])) {
+    &:not([data-lid-ready]) {
+      --brand-wordmark-motion-image: none;
+    }
     &::after {
       content: "";
       display: block;
@@ -176,6 +186,20 @@
       position: absolute;
       inset: auto 0 0;
       height: 0;
+    }
+    .landing-team-hinge::before {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: clamp(2px, .75vw, 8px);
+      border-radius: 999px;
+      background: linear-gradient(#3c3f44, #25272c);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 140ms ease-out;
+    }
+    &:not([data-lid-ready]) .landing-team-hinge::before {
+      opacity: var(--lid-fold);
     }
     .landing-team {
       position: absolute;
@@ -350,6 +374,8 @@
   letter-spacing: -.02em;
 }
 @media (width > 700px) {
+  .landing-process-list { --landing-inline-icon-lift: 1px; }
+  .landing-process-list > li:first-child { --landing-inline-icon-lift: 2px; }
   .landing-process-text { white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -419,7 +445,10 @@
   .landing-benefits ul { flex-wrap: wrap; gap: 24px 36px; }
 }
 @media (max-width: 700px) {
-  .landing-page { --landing-content-gap: 150px; }
+  .landing-page {
+    --landing-content-gap: 150px;
+    --landing-section-gap: var(--landing-content-gap);
+  }
   .landing-opening-stage {
     display: grid;
     grid-template: minmax(86px, 1fr) auto auto minmax(0, 1fr) / 100%;
@@ -431,6 +460,8 @@
   .landing-brand { grid-area: 1 / 1; align-self: start; }
   .landing-brand .header-inner { padding-top: 32px; align-items: center; }
   .landing-intro { grid-area: 2 / 1; margin-top: 0; }
+  /* Let the widest word fit while keeping the title centered on narrow phones. */
+  .landing-title { margin-inline: clamp(-12px, calc((100% - 304px) / 2), 0px); }
   .landing-desktop-break { display: none; }
   .landing-actions { margin-top: 36px; }
   .landing-team-scene { grid-area: 3 / 1; margin-top: calc(56px - var(--landing-lid-gap-reduction)); }
@@ -446,7 +477,27 @@
     overflow-wrap: anywhere;
   }
   .landing-benefits ul { flex-direction: column; margin-top: 32px; }
+  .landing-benefits h2,
+  .landing-process-text {
+    font-size: 40px;
+    letter-spacing: -.02em;
+    overflow-wrap: anywhere;
+  }
+  .landing-benefits h2 {
+    --landing-inline-icon-size: .625em;
+    --landing-inline-icon-lift: 3px;
+  }
+  :is(.landing-benefits h2, .landing-process-text) .landing-icon-word {
+    max-inline-size: 100%;
+    white-space: normal;
+  }
+  /* Keep «Подключитесь» centered and in one piece at 320 px. */
+  .landing-process { min-inline-size: min(292px, calc(100% - 24px)); }
+  .landing-process-list > li:nth-child(-n + 2) { --landing-inline-icon-lift: 1px; }
   .landing-process-text { text-wrap: balance; }
+  @container (width < 306px) {
+    .landing-process-text .landing-inline-photo { max-inline-size: 1.5em; }
+  }
   .landing-footer-copy { flex-direction: column; }
 }
 @media (max-width: 700px) and (prefers-reduced-motion: no-preference) {

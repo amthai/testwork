@@ -11,7 +11,7 @@ export function LandingBenefits() {
     <h2 id="landing-benefits-title">
       “Вслух” помогает<br className="landing-desktop-break" />{" "}
       дизайнерам не волноваться,<br className="landing-desktop-break" />{" "}
-      <LandingIconWord icon="voice">отрепетировать</LandingIconWord><br className="landing-desktop-break" />{" "}
+      <LandingIconWord icon="voice">отрепети&shy;ровать</LandingIconWord><br className="landing-desktop-break" />{" "}
       презентацию и посмотреть,<br className="landing-desktop-break" />{" "}
       что ждет на <LandingIconWord icon="chimpanzee">реальном</LandingIconWord><br className="landing-desktop-break" />{" "}
       собесе

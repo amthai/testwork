@@ -190,7 +190,9 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .brand-wordmark[data-show-material]:not(:has(canvas))::after {
-    background-image: url("/landing/wordmark-metal.webp");
+    background-image:
+      var(--brand-wordmark-motion-image, url("/landing/wordmark-metal.webp")),
+      url("/landing/wordmark-metal-still.webp");
   }
 }
 .workspace-nav { grid-area: 1 / 3; justify-self: end; }
