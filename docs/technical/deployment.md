@@ -54,6 +54,6 @@ deploy/nginx.conf относится к предыдущему статичес�
 
 ## Текущий релиз
 
-3 декабря 2026 в 20:06 по Чите опубликована версия «Вслух» 0.13.6. Веб-контейнер использует образ `testwork-proof:0.13.6-20261203`, речевой сервис использует `proof-speech:0.11.1-20261127`. [Рабочий сайт](https://proof.uisamurai.ru/).
+3 декабря 2026 в 20:28 по Чите опубликована версия «Вслух» 0.13.7. Веб-контейнер использует образ `testwork-proof:0.13.7-20261203`, речевой сервис использует `proof-speech:0.11.1-20261127`. [Рабочий сайт](https://proof.uisamurai.ru/).
 
-Для отката открыть каталог `/opt/testwork-proof/releases/0.13.5-20261203` и выполнить `docker compose up -d --no-deps --no-build web`. После проверки публичного `/health/ready` вернуть ссылку `/opt/testwork-proof/current` на этот каталог. [Результаты и резервная копия](../knowledge/entries/2026-12/2026-12-03-landing-0136-release.md).
+Для отката открыть каталог `/opt/testwork-proof/releases/0.13.6-20261203` и выполнить `docker compose up -d --no-deps --no-build web`. После проверки публичного `/health/ready` вернуть ссылку `/opt/testwork-proof/current` на этот каталог. [Результаты и резервная копия](../knowledge/entries/2026-12/2026-12-03-landing-0137-release.md).

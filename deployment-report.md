@@ -1,5 +1,9 @@
 # Deployment report
 
+## Production — 0.13.7 — 2026-12-03
+
+Published commit `b0c902a` at 20:28:14 Chita time. The loading screen shows the logo placeholder and two headline bars at half their previous height. The build, 118 tests and release CI passed. The isolated candidate passed access and restart checks after package caches and unused intermediate build images were cleared to recover disk space. All 55 production files matched over HTTPS. Health, readiness and bootstrap returned HTTP 200. Both services were healthy with zero restarts. [Verification, disk space, backup and rollback](docs/knowledge/entries/2026-12/2026-12-03-landing-0137-release.md).
+
 ## Production — 0.13.6 — 2026-12-03
 
 Published commit `bf8d10e` at 20:06:37 Chita time. The landing page holds the first screen behind a full-screen skeleton until the lid, reflection and other assets are ready. The laptop icon in the heading moved up by 1 px. The build, 118 tests and release CI passed. An isolated candidate retained authorization and the test assignment across a restart. All 55 production files matched over HTTPS. Health, readiness and bootstrap returned HTTP 200. Both services were healthy with zero restarts. [Verification, backup and rollback](docs/knowledge/entries/2026-12/2026-12-03-landing-0136-release.md).
