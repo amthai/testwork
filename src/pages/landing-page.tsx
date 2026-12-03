@@ -9,16 +9,10 @@ function LandingSkeleton() {
   return <div className="landing-skeleton" role="status">
     <span className="sr-only">Загружается главная страница</span>
     <div className="landing-skeleton-logo" />
-    <div className="landing-skeleton-copy">
-      <div className="landing-skeleton-title">
-        <span />
-        <span />
-        <span />
-        <span />
-      </div>
-      <div className="landing-skeleton-action" />
+    <div className="landing-skeleton-title">
+      <span />
+      <span />
     </div>
-    <div className="landing-skeleton-lid" />
   </div>
 }
 
